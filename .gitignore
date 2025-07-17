@@ -1,5 +1,15 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+#-----------------------------------------------BACKEND .gitignore-----------------------------------------------#
+.env
 
+__pycache__/
+
+chroma_db/
+
+
+
+
+
+#-----------------------------------------------FRONTEND .gitignore-----------------------------------------------#
 # dependencies
 node_modules/
 
