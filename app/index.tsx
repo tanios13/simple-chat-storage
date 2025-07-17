@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface Message {
   id: string;
@@ -19,10 +20,50 @@ interface Message {
   timestamp: Date;
 }
 
+interface StoredData {
+  id: string;
+  text: string;
+  timestamp: Date;
+}
+
+const STORAGE_KEY = '@chat_data';
+
 export default function ChatInterface() {
   const [inputText, setInputText] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [storedData, setStoredData] = useState<StoredData[]>([]);
+
+  // Load stored data on component mount
+  useEffect(() => {
+    loadStoredData();
+  }, []);
+
+  const loadStoredData = async () => {
+    try {
+      const jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
+      if (jsonValue) {
+        const data = JSON.parse(jsonValue);
+        // Convert timestamp strings back to Date objects
+        const parsedData = data.map((item: any) => ({
+          ...item,
+          timestamp: new Date(item.timestamp)
+        }));
+        setStoredData(parsedData);
+      }
+    } catch (e) {
+      console.error('Error loading stored data:', e);
+    }
+  };
+
+  const saveDataToStorage = async (newData: StoredData[]) => {
+    try {
+      const jsonValue = JSON.stringify(newData);
+      await AsyncStorage.setItem(STORAGE_KEY, jsonValue);
+    } catch (e) {
+      console.error('Error saving data:', e);
+    }
+  };
 
   const addMessage = (text: string, type: Message['type']) => {
     const newMessage: Message = {
@@ -48,22 +89,26 @@ export default function ChatInterface() {
     setIsLoading(true);
 
     try {
-      // TODO: Replace with your actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
-      // Simulate success/failure (you can replace this logic)
-      const isSuccess = Math.random() > 0.3;
+      // Create new data entry
+      const newDataEntry: StoredData = {
+        id: Date.now().toString(),
+        text: inputText,
+        timestamp: new Date()
+      };
+
+      // Add to stored data
+      const updatedData = [...storedData, newDataEntry];
+      setStoredData(updatedData);
       
-      if (isSuccess) {
-        addMessage('✅ Successfully stored!', 'success');
-        if (Platform.OS !== 'web') {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }
-      } else {
-        addMessage('❌ Failed to store', 'error');
-        if (Platform.OS !== 'web') {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        }
+      // Save to AsyncStorage
+      await saveDataToStorage(updatedData);
+      
+      addMessage('✅ Successfully stored!', 'success');
+      if (Platform.OS !== 'web') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
     } catch (error) {
       addMessage('❌ Failed to store', 'error');
@@ -90,13 +135,26 @@ export default function ChatInterface() {
     setIsLoading(true);
 
     try {
-      // TODO: Replace with your actual API call
-      await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API call
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // Simulate API response (replace with your actual response)
-      const mockResponse = `Here's the result for "${inputText}":\n\nThis is where your GET API response will appear. You can format this however you like based on your API response structure.`;
+      // Search through stored data
+      const query = inputText.toLowerCase();
+      const matchingData = storedData.filter(item => 
+        item.text.toLowerCase().includes(query)
+      );
+
+      let responseText = '';
+      if (matchingData.length > 0) {
+        responseText = `Found ${matchingData.length} result(s) for "${inputText}":\n\n`;
+        matchingData.forEach((item, index) => {
+          responseText += `${index + 1}. ${item.text}\n   (Stored: ${item.timestamp.toLocaleDateString()} ${item.timestamp.toLocaleTimeString()})\n\n`;
+        });
+      } else {
+        responseText = `No results found for "${inputText}"\n\nYou have ${storedData.length} items stored in total.`;
+      }
       
-      addMessage(mockResponse, 'result');
+      addMessage(responseText, 'result');
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
@@ -159,7 +217,9 @@ export default function ChatInterface() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Chat Interface</Text>
-        <Text style={styles.headerSubtitle}>GET or STORE your data</Text>
+        <Text style={styles.headerSubtitle}>
+          GET or STORE your data ({storedData.length} items stored)
+        </Text>
       </View>
 
       <ScrollView 
@@ -174,6 +234,11 @@ export default function ChatInterface() {
             <Text style={styles.emptyStateSubtext}>
               Enter your message and choose GET or STORE
             </Text>
+            {storedData.length > 0 && (
+              <Text style={styles.emptyStateSubtext}>
+                You have {storedData.length} items stored
+              </Text>
+            )}
           </View>
         ) : (
           messages.map(renderMessage)
@@ -289,6 +354,7 @@ const styles = StyleSheet.create({
     color: '#8E8E93',
     textAlign: 'center',
     lineHeight: 22,
+    marginBottom: 4,
   },
   message: {
     marginBottom: 12,
