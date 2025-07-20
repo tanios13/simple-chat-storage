@@ -32,7 +32,7 @@ class ChatAPI:
                 
                 return {
                     "success": True,
-                    "message": "Data stored successfully"
+                    "message": f"'{prepared_text}' stored successfully"
                 }
             
             except Exception as e:
@@ -56,7 +56,7 @@ class ChatAPI:
                 
                 return {
                     "query": request.query,
-                    "results": formatted_results,
+                    "message": formatted_results,
                 }
             except Exception as e:
                 return {

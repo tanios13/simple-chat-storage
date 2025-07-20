@@ -1,93 +1,54 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Message, ChatInput } from './components';
-import { Message as MessageType, StoredData } from './types';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 
-const STORAGE_KEY = '@chat_data';
+const API_BASE_URL = 'http://192.168.1.2:8000';
+
+interface Message {
+  text: string;
+  type: 'success' | 'error' | 'result';
+}
+
+const apiService = {
+  async storeData(text: string) {
+    const response = await fetch(`${API_BASE_URL}/store`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    return response.json();
+  },
+
+  async getData(query: string) {
+    const response = await fetch(`${API_BASE_URL}/get`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query }),
+    });
+    return response.json();
+  }
+};
 
 export default function ChatInterface() {
   const [inputText, setInputText] = useState('');
-  const [messages, setMessages] = useState<MessageType[]>([]);
+  const [currentMessage, setCurrentMessage] = useState<Message | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [storedData, setStoredData] = useState<StoredData[]>([]);
 
-  useEffect(() => {
-    loadStoredData();
-  }, []);
-
-  const loadStoredData = async () => {
-    try {
-      const jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
-      if (jsonValue) {
-        const data = JSON.parse(jsonValue);
-        const parsedData = data.map((item: any) => ({
-          ...item,
-          timestamp: new Date(item.timestamp)
-        }));
-        setStoredData(parsedData);
-      }
-    } catch (e) {
-      console.error('Error loading stored data:', e);
-    }
-  };
-
-  const saveDataToStorage = async (newData: StoredData[]) => {
-    try {
-      const jsonValue = JSON.stringify(newData);
-      await AsyncStorage.setItem(STORAGE_KEY, jsonValue);
-    } catch (e) {
-      console.error('Error saving data:', e);
-    }
-  };
-
-  const addMessage = (text: string, type: MessageType['type']) => {
-    const newMessage: MessageType = {
-      id: Date.now().toString(),
-      text,
-      type,
-      timestamp: new Date(),
-    };
-    setMessages(prev => [...prev, newMessage]);
+  const showMessage = (text: string, type: Message['type']) => {
+    setCurrentMessage({ text, type });
   };
 
   const handleStore = async () => {
-    if (!inputText.trim()) {
-      Alert.alert('Error', 'Please enter some text to store');
-      return;
-    }
+    if (!inputText.trim()) return;
 
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-
-    addMessage(inputText, 'user');
     setIsLoading(true);
+    setCurrentMessage(null);
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const newDataEntry: StoredData = {
-        id: Date.now().toString(),
-        text: inputText,
-        timestamp: new Date()
-      };
-
-      const updatedData = [...storedData, newDataEntry];
-      setStoredData(updatedData);
-      await saveDataToStorage(updatedData);
-      
-      addMessage('✅ Successfully stored!', 'success');
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
+      const result = await apiService.storeData(inputText);
+      // Always show the API response message
+      showMessage(result.message || 'Unknown response', result.success ? 'success' : 'error');
     } catch (error) {
-      addMessage('❌ Failed to store', 'error');
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
+      showMessage(`Network error: ${error.message}`, 'error');
     } finally {
       setIsLoading(false);
       setInputText('');
@@ -95,45 +56,21 @@ export default function ChatInterface() {
   };
 
   const handleGet = async () => {
-    if (!inputText.trim()) {
-      Alert.alert('Error', 'Please enter a query to get results');
-      return;
-    }
+    if (!inputText.trim()) return;
 
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-
-    addMessage(inputText, 'user');
     setIsLoading(true);
+    setCurrentMessage(null);
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const query = inputText.toLowerCase();
-      const matchingData = storedData.filter(item => 
-        item.text.toLowerCase().includes(query)
-      );
-
-      let responseText = '';
-      if (matchingData.length > 0) {
-        responseText = `Found ${matchingData.length} result(s) for "${inputText}":\n\n`;
-        matchingData.forEach((item, index) => {
-          responseText += `${index + 1}. ${item.text}\n   (Stored: ${item.timestamp.toLocaleDateString()} ${item.timestamp.toLocaleTimeString()})\n\n`;
-        });
+      const result = await apiService.getData(inputText);
+      // Your backend returns "message" for GET endpoint
+      if (result.message) {
+        showMessage(result.message, 'result');
       } else {
-        responseText = `No results found for "${inputText}"\n\nYou have ${storedData.length} items stored in total.`;
-      }
-      
-      addMessage(responseText, 'result');
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        showMessage('No response from server', 'error');
       }
     } catch (error) {
-      addMessage('❌ Failed to get results', 'error');
-      if (Platform.OS !== 'web') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
+      showMessage(`Network error: ${error.message}`, 'error');
     } finally {
       setIsLoading(false);
       setInputText('');
@@ -141,103 +78,236 @@ export default function ChatInterface() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Chat Interface</Text>
-        <Text style={styles.headerSubtitle}>
-          GET or STORE your data ({storedData.length} items stored)
-        </Text>
+        <Text style={styles.title}>💬 Chat</Text>
+        <Text style={styles.subtitle}>Store & Search with AI</Text>
       </View>
-
-      <ScrollView 
-        style={styles.messagesContainer}
-        contentContainerStyle={styles.messagesContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {messages.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateIcon}>💬</Text>
-            <Text style={styles.emptyStateText}>Start a conversation</Text>
-            <Text style={styles.emptyStateSubtext}>
-              Enter your message and choose GET or STORE
+      
+      <View style={styles.messageArea}>
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <Text style={styles.loadingDot}>●</Text>
+            <Text style={styles.loadingText}>Processing...</Text>
+          </View>
+        ) : currentMessage ? (
+          <View style={[
+            styles.messageCard,
+            currentMessage.type === 'success' && styles.successCard,
+            currentMessage.type === 'error' && styles.errorCard,
+            currentMessage.type === 'result' && styles.resultCard,
+          ]}>
+            <Text style={[
+              styles.messageText,
+              currentMessage.type === 'success' && styles.successText,
+              currentMessage.type === 'error' && styles.errorText,
+              currentMessage.type === 'result' && styles.resultText,
+            ]}>
+              {currentMessage.text}
             </Text>
-            {storedData.length > 0 && (
-              <Text style={styles.emptyStateSubtext}>
-                You have {storedData.length} items stored
-              </Text>
-            )}
           </View>
         ) : (
-          messages.map(message => (
-            <Message key={message.id} message={message} />
-          ))
+          <View style={styles.placeholderContainer}>
+            <Text style={styles.placeholderIcon}>🤖</Text>
+            <Text style={styles.placeholderText}>Ready to help!</Text>
+            <Text style={styles.placeholderSubtext}>Type a message and choose an action</Text>
+          </View>
         )}
-      </ScrollView>
+      </View>
 
-      <ChatInput
-        inputText={inputText}
-        onInputChange={setInputText}
-        onGetPress={handleGet}
-        onStorePress={handleStore}
-        isLoading={isLoading}
-      />
-    </SafeAreaView>
+      <View style={styles.inputContainer}>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            style={styles.input}
+            value={inputText}
+            onChangeText={setInputText}
+            placeholder="Type your message..."
+            placeholderTextColor="#999"
+            editable={!isLoading}
+            multiline
+          />
+        </View>
+        
+        <View style={styles.buttons}>
+          <TouchableOpacity
+            style={[styles.button, styles.getButton, (!inputText.trim() || isLoading) && styles.disabledButton]}
+            onPress={handleGet}
+            disabled={isLoading || !inputText.trim()}
+          >
+            <Text style={[styles.buttonText, (!inputText.trim() || isLoading) && styles.disabledText]}>
+              🔍 GET
+            </Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={[styles.button, styles.storeButton, (!inputText.trim() || isLoading) && styles.disabledButton]}
+            onPress={handleStore}
+            disabled={isLoading || !inputText.trim()}
+          >
+            <Text style={[styles.buttonText, (!inputText.trim() || isLoading) && styles.disabledText]}>
+              💾 STORE
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: '#f8f9fa',
+    paddingTop: 60,
   },
   header: {
+    alignItems: 'center',
+    paddingVertical: 20,
     paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#C6C6C8',
   },
-  headerTitle: {
-    fontSize: 28,
+  title: {
+    fontSize: 32,
     fontWeight: '700',
-    color: '#000000',
-    textAlign: 'center',
+    color: '#2c3e50',
+    marginBottom: 4,
   },
-  headerSubtitle: {
+  subtitle: {
     fontSize: 16,
-    color: '#8E8E93',
-    textAlign: 'center',
-    marginTop: 4,
+    color: '#7f8c8d',
+    fontWeight: '500',
   },
-  messagesContainer: {
-    flex: 1,
-  },
-  messagesContent: {
-    padding: 16,
-    flexGrow: 1,
-  },
-  emptyState: {
+  messageArea: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 20,
+    paddingVertical: 40,
   },
-  emptyStateIcon: {
+  loadingContainer: {
+    alignItems: 'center',
+  },
+  loadingDot: {
+    fontSize: 24,
+    color: '#3498db',
+    marginBottom: 8,
+  },
+  loadingText: {
+    fontSize: 18,
+    color: '#7f8c8d',
+    fontWeight: '500',
+  },
+  messageCard: {
+    backgroundColor: 'white',
+    padding: 24,
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+    maxWidth: '100%',
+    minWidth: 200,
+  },
+  successCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: '#27ae60',
+  },
+  errorCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: '#e74c3c',
+  },
+  resultCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: '#3498db',
+  },
+  messageText: {
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: 'center',
+  },
+  successText: {
+    color: '#27ae60',
+    fontWeight: '600',
+  },
+  errorText: {
+    color: '#e74c3c',
+    fontWeight: '500',
+  },
+  resultText: {
+    color: '#2c3e50',
+    fontWeight: '500',
+  },
+  placeholderContainer: {
+    alignItems: 'center',
+  },
+  placeholderIcon: {
     fontSize: 48,
     marginBottom: 16,
   },
-  emptyStateText: {
+  placeholderText: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#000000',
+    color: '#2c3e50',
     marginBottom: 8,
+  },
+  placeholderSubtext: {
+    fontSize: 16,
+    color: '#7f8c8d',
     textAlign: 'center',
   },
-  emptyStateSubtext: {
+  inputContainer: {
+    padding: 20,
+    backgroundColor: 'white',
+    borderTopWidth: 1,
+    borderTopColor: '#ecf0f1',
+  },
+  inputWrapper: {
+    backgroundColor: '#f8f9fa',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: '#ecf0f1',
+  },
+  input: {
     fontSize: 16,
-    color: '#8E8E93',
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 4,
+    color: '#2c3e50',
+    minHeight: 24,
+    maxHeight: 80,
+  },
+  buttons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  button: {
+    flex: 1,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  getButton: {
+    backgroundColor: '#3498db',
+  },
+  storeButton: {
+    backgroundColor: '#27ae60',
+  },
+  disabledButton: {
+    backgroundColor: '#bdc3c7',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  disabledText: {
+    color: '#7f8c8d',
   },
 });

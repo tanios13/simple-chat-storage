@@ -30,7 +30,7 @@ class OpenAIModel:
             print(f"Embedding failed: {e}")
             return []
     
-    def generate(self, prompt: str, max_length: int=100) -> str:
+    def generate(self, system_prompt: str, prompt: str, max_length: int=100) -> str:
         """
         Generate text using FLAN-T5.
         """
@@ -40,7 +40,8 @@ class OpenAIModel:
             response = client.chat.completions.create(
                 model="gpt-3.5-turbo",
                 messages=[
-                {"role": "user", "content": prompt},
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": prompt},
                 ],
                 max_tokens=max_length,
             )
