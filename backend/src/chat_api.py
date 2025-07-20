@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from llm_service import LLMService
-from vector_service import VectorService
+from src.llm_service import LLMService
+from src.vector_service import VectorService
 
 class StoreRequest(BaseModel):
     text: str
@@ -21,18 +21,15 @@ class ChatAPI:
         async def store_data(request: StoreRequest):
             """Store text: LLM analyze -> embed -> vector DB"""
             try:
-                # 1. Analyze with LLM
-                prepared_text = self.llm.prepare_text(request.text)
-                
-                # 2. Get embedding
+                prepared_text, category = self.llm.prepare_text_with_category(request.text)
                 embedding = self.llm.get_embedding(prepared_text)
-                
-                # 3. Store in vector DB
-                self.vector_db.store(prepared_text, embedding)
-                
+                self.vector_db.store(prepared_text, embedding, category)
+                category_name = self.llm.category_classifier.get_category_name(category)
+
                 return {
                     "success": True,
-                    "message": f"'{prepared_text}' stored successfully"
+                    "message": f"Stored in {category_name}",
+                    "category": category
                 }
             
             except Exception as e:
@@ -45,18 +42,20 @@ class ChatAPI:
         async def get_data(request: GetRequest):
             """Get data: embed query -> vector search"""
             try:
+                prepared_query, category = self.llm.prepare_text_with_category(request.query)
+
                 # 1. Get query embedding
-                query_embedding = self.llm.get_embedding(request.query)
+                query_embedding = self.llm.get_embedding(prepared_query)
                 
                 # 2. Search vector DB
-                results = self.vector_db.search(query_embedding)
+                results = self.vector_db.search(query_embedding, category)
 
                 # 3. Format results
-                formatted_results = self.llm.format_results(request.query, results)
+                #formatted_results = self.llm.format_results(request.query, results)
                 
                 return {
                     "query": request.query,
-                    "message": formatted_results,
+                    "message": results if results else ["No relevant information found."],
                 }
             except Exception as e:
                 return {

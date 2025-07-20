@@ -1,6 +1,6 @@
 import uvicorn
 from dotenv import load_dotenv
-from chat_api import ChatAPI
+from src.chat_api import ChatAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 # Load environment variables

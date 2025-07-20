@@ -1,42 +1,21 @@
-from models.huggingface_model import HuggingFaceModel
-from models.openai import OpenAIModel
+from src.models.huggingface_model import HuggingFaceModel
+from src.models.openai import OpenAIModel
+from src.categories import CategoryClassifier
 from typing import List
 
 class LLMService:
     def __init__(self):
         self.model = HuggingFaceModel()
+        self.category_classifier = CategoryClassifier(self.model.embedding_model)
+
     
-    def prepare_text(self, text: str) -> str:
+    def prepare_text(self, text: str) -> tuple:
         """
         Prepare text to store it in the vector database.
         """
-        system_prompt = """
-        You are a storage assistant. Your task is to take raw user input and rephrase it clearly and concisely for better search in a vector database.
-
-        Do not summarize or omit information. Just rewrite it in a clean, structured format that captures the intent.
-
-        Examples:
-
-
-        1. User says: "There's a restaurant called X I really like"
-        → Store as: Liked Restaurant: User likes X
-
-        2. User says: "Dentist appointment at 3pm on Friday"
-        → Store as: Dentist Appointment: Dentist at 3pm on Friday
-
-        3. User says: "Link to book dinner at The Grille is thegrille.com/reserve"
-        → Store as: Food Booking Link: Book dinner at The Grille — thegrille.com/reserve
-
-        4. User says: "A good restaurant for Italian food is trattoria"
-        → Store as: Liked Italian Restaurant: trattoria
-
-        Always return a single and descriptive line for storage.
-        """
-
-        #enhanced = self.model.generate(system_prompt, text, max_length=100)
-
-        #return enhanced if enhanced else text
-        return text
+        category_id = self.category_classifier.classify_text(text)
+        prepared_text = text.strip()
+        return prepared_text, category_id
         
     def get_embedding(self, text: str) -> List[float]:
         """
