@@ -416,10 +416,12 @@ const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    backgroundColor: theme.inputBackground,
+    backgroundColor: isDark ? theme.card : theme.inputBackground,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
+    borderWidth: isDark ? 1 : 0,
+    borderColor: isDark ? theme.border : 'transparent',
   },
   resultText: {
     flex: 1,
@@ -431,7 +433,9 @@ const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   deleteButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: isDark ? 'rgba(255, 69, 58, 0.2)' : '#FFEBEE',
+    backgroundColor: isDark ? 'rgba(255, 69, 58, 0.3)' : '#FFEBEE',
+    borderWidth: isDark ? 1 : 0,
+    borderColor: isDark ? 'rgba(255, 69, 58, 0.5)' : 'transparent',
   },
   noResultsContainer: {
     alignItems: 'center',
