@@ -1,313 +1,507 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  Platform,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { useTheme } from '@/contexts/ThemeContext';
+import { apiService } from '@/services/ApiService';
 
-const API_BASE_URL = 'http://192.168.1.2:8000';
-
-interface Message {
-  text: string;
-  type: 'success' | 'error' | 'result';
+interface ChatMessage {
+  id: string;
+  type: 'user' | 'system' | 'result';
+  content: string;
+  action?: 'GET' | 'STORE';
+  results?: string[];
+  status?: 'success' | 'error';
 }
 
-const apiService = {
-  async storeData(text: string) {
-    const response = await fetch(`${API_BASE_URL}/store`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-    });
-    return response.json();
-  },
-
-  async getData(query: string) {
-    const response = await fetch(`${API_BASE_URL}/get`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query }),
-    });
-    return response.json();
-  }
-};
-
-export default function ChatInterface() {
-  const [inputText, setInputText] = useState('');
-  const [currentMessage, setCurrentMessage] = useState<Message | null>(null);
+export default function ChatScreen() {
+  const { theme, isDark } = useTheme();
+  const [prompt, setPrompt] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const showMessage = (text: string, type: Message['type']) => {
-    setCurrentMessage({ text, type });
-  };
-
-  const handleStore = async () => {
-    if (!inputText.trim()) return;
-
-    setIsLoading(true);
-    setCurrentMessage(null);
-
-    try {
-      const result = await apiService.storeData(inputText);
-      // Always show the API response message
-      showMessage(result.message || 'Unknown response', result.success ? 'success' : 'error');
-    } catch (error) {
-      showMessage(`Network error: ${error.message}`, 'error');
-    } finally {
-      setIsLoading(false);
-      setInputText('');
+  const hapticFeedback = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
   };
 
-  const handleGet = async () => {
-    if (!inputText.trim()) return;
+  const handleAction = async (action: 'GET' | 'STORE') => {
+    if (!prompt.trim()) {
+      Alert.alert('Error', 'Please enter a prompt first');
+      return;
+    }
 
+    hapticFeedback();
     setIsLoading(true);
-    setCurrentMessage(null);
+
+    // Add user message
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      type: 'user',
+      content: prompt,
+      action,
+    };
+
+    setMessages(prev => [...prev, userMessage]);
 
     try {
-      const result = await apiService.getData(inputText);
-      // Your backend returns "message" for GET endpoint
-      if (result.message) {
-        showMessage(result.message, 'result');
+      if (action === 'STORE') {
+        const response = await apiService.storeData(prompt);
+        
+        const systemMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          type: 'system',
+          content: response.message,
+          status: response.success ? 'success' : 'error',
+        };
+        setMessages(prev => [...prev, systemMessage]);
       } else {
-        showMessage('No response from server', 'error');
+        const response = await apiService.getData(prompt);
+        
+        if (response.success === false) {
+          const errorMessage: ChatMessage = {
+            id: (Date.now() + 1).toString(),
+            type: 'system',
+            content: response.message,
+            status: 'error',
+          };
+          setMessages(prev => [...prev, errorMessage]);
+        } else {
+          // Parse the response message - it might contain multiple results
+          const resultMessage: ChatMessage = {
+            id: (Date.now() + 1).toString(),
+            type: 'result',
+            content: response.message || 'No relevant information found.',
+            results: response.message ? [response.message] : [],
+          };
+          setMessages(prev => [...prev, resultMessage]);
+        }
       }
     } catch (error) {
-      showMessage(`Network error: ${error.message}`, 'error');
+      console.error('API Error:', error);
+      
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'system',
+        content: `Failed to ${action.toLowerCase()} data. Please check your connection and try again.`,
+        status: 'error',
+      };
+      setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
-      setInputText('');
     }
+
+    setPrompt('');
   };
 
+  const handleDelete = (resultIndex: number, messageId: string) => {
+    hapticFeedback();
+    
+    setMessages(prev =>
+      prev.map(msg => {
+        if (msg.id === messageId && msg.results) {
+          const updatedResults = msg.results.filter((_, index) => index !== resultIndex);
+          
+          if (updatedResults.length === 0) {
+            return {
+              ...msg,
+              content: 'All results have been deleted.',
+              results: [],
+            };
+          }
+          
+          return {
+            ...msg,
+            content: `Found ${updatedResults.length} result${updatedResults.length > 1 ? 's' : ''}:`,
+            results: updatedResults,
+          };
+        }
+        return msg;
+      })
+    );
+  };
+
+  const openSettings = () => {
+    hapticFeedback();
+    router.push('/settings');
+  };
+
+  const styles = createStyles(theme, isDark);
+
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
+      {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>💬 Chat</Text>
-        <Text style={styles.subtitle}>Store & Search with AI</Text>
-      </View>
-      
-      <View style={styles.messageArea}>
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <Text style={styles.loadingDot}>●</Text>
-            <Text style={styles.loadingText}>Processing...</Text>
-          </View>
-        ) : currentMessage ? (
-          <View style={[
-            styles.messageCard,
-            currentMessage.type === 'success' && styles.successCard,
-            currentMessage.type === 'error' && styles.errorCard,
-            currentMessage.type === 'result' && styles.resultCard,
-          ]}>
-            <Text style={[
-              styles.messageText,
-              currentMessage.type === 'success' && styles.successText,
-              currentMessage.type === 'error' && styles.errorText,
-              currentMessage.type === 'result' && styles.resultText,
-            ]}>
-              {currentMessage.text}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.placeholderContainer}>
-            <Text style={styles.placeholderIcon}>🤖</Text>
-            <Text style={styles.placeholderText}>Ready to help!</Text>
-            <Text style={styles.placeholderSubtext}>Type a message and choose an action</Text>
-          </View>
-        )}
+        <Text style={styles.headerTitle}>Chat Assistant</Text>
+        <TouchableOpacity style={styles.settingsButton} onPress={openSettings}>
+          <Ionicons name="settings-outline" size={24} color={theme.primary} />
+        </TouchableOpacity>
       </View>
 
+      {/* Messages */}
+      <ScrollView style={styles.messagesContainer} showsVerticalScrollIndicator={false}>
+        {messages.length === 0 && (
+          <View style={styles.emptyState}>
+            <Ionicons name="chatbubbles-outline" size={64} color={theme.textSecondary} />
+            <Text style={styles.emptyStateText}>Start a conversation</Text>
+            <Text style={styles.emptyStateSubtext}>
+              Enter your prompt and choose GET or STORE
+            </Text>
+          </View>
+        )}
+
+        {messages.map((message) => (
+          <View key={message.id} style={styles.messageWrapper}>
+            {message.type === 'user' && (
+              <View style={styles.userMessage}>
+                <View style={styles.userMessageContent}>
+                  <Text style={styles.userMessageText}>{message.content}</Text>
+                  <View style={styles.actionBadge}>
+                    <Text style={styles.actionBadgeText}>{message.action}</Text>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {message.type === 'system' && (
+              <View style={styles.systemMessage}>
+                <View style={[
+                  styles.systemMessageContent,
+                  message.status === 'success' ? styles.successMessage : styles.errorMessage
+                ]}>
+                  <Ionicons
+                    name={message.status === 'success' ? 'checkmark-circle' : 'alert-circle'}
+                    size={20}
+                    color={message.status === 'success' ? theme.success : theme.error}
+                  />
+                  <Text style={[
+                    styles.systemMessageText,
+                    message.status === 'success' ? styles.successText : styles.errorText
+                  ]}>
+                    {message.content}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {message.type === 'result' && (
+              <View style={styles.systemMessage}>
+                <View style={styles.resultMessage}>
+                  <Text style={styles.resultHeaderText}>Search Results:</Text>
+                  {message.results && message.results.length > 0 ? (
+                    message.results.map((result, index) => (
+                      <View key={index} style={styles.resultItem}>
+                        <Text style={styles.resultText}>{result}</Text>
+                        <TouchableOpacity
+                          style={styles.deleteButton}
+                          onPress={() => handleDelete(index, message.id)}
+                        >
+                          <Ionicons name="trash-outline" size={16} color={theme.error} />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  ) : (
+                    <View style={styles.noResultsContainer}>
+                      <Ionicons name="search-outline" size={24} color={theme.textSecondary} />
+                      <Text style={styles.noResultsText}>No results found</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+        ))}
+
+        {isLoading && (
+          <View style={styles.loadingMessage}>
+            <View style={styles.loadingDots}>
+              <View style={[styles.dot, styles.dot1]} />
+              <View style={[styles.dot, styles.dot2]} />
+              <View style={[styles.dot, styles.dot3]} />
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Input Area */}
       <View style={styles.inputContainer}>
         <View style={styles.inputWrapper}>
           <TextInput
-            style={styles.input}
-            value={inputText}
-            onChangeText={setInputText}
-            placeholder="Type your message..."
-            placeholderTextColor="#999"
-            editable={!isLoading}
+            style={styles.textInput}
+            placeholder="Enter your prompt..."
+            placeholderTextColor={theme.textSecondary}
+            value={prompt}
+            onChangeText={setPrompt}
             multiline
+            maxLength={500}
           />
         </View>
         
-        <View style={styles.buttons}>
+        <View style={styles.actionButtons}>
           <TouchableOpacity
-            style={[styles.button, styles.getButton, (!inputText.trim() || isLoading) && styles.disabledButton]}
-            onPress={handleGet}
-            disabled={isLoading || !inputText.trim()}
+            style={[styles.actionButton, styles.getButton]}
+            onPress={() => handleAction('GET')}
+            disabled={isLoading}
           >
-            <Text style={[styles.buttonText, (!inputText.trim() || isLoading) && styles.disabledText]}>
-              🔍 GET
-            </Text>
+            <Ionicons name="download-outline" size={20} color={theme.primary} />
+            <Text style={styles.getButtonText}>GET</Text>
           </TouchableOpacity>
           
           <TouchableOpacity
-            style={[styles.button, styles.storeButton, (!inputText.trim() || isLoading) && styles.disabledButton]}
-            onPress={handleStore}
-            disabled={isLoading || !inputText.trim()}
+            style={[styles.actionButton, styles.storeButton]}
+            onPress={() => handleAction('STORE')}
+            disabled={isLoading}
           >
-            <Text style={[styles.buttonText, (!inputText.trim() || isLoading) && styles.disabledText]}>
-              💾 STORE
-            </Text>
+            <Ionicons name="cloud-upload-outline" size={20} color="white" />
+            <Text style={styles.storeButtonText}>STORE</Text>
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
-    paddingTop: 60,
+    backgroundColor: theme.background,
   },
   header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 20,
     paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: theme.surface,
+    borderBottomWidth: 0.5,
+    borderBottomColor: theme.border,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#2c3e50',
-    marginBottom: 4,
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: theme.text,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#7f8c8d',
-    fontWeight: '500',
+  settingsButton: {
+    padding: 8,
   },
-  messageArea: {
+  messagesContainer: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  emptyState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 40,
+    paddingTop: 100,
   },
-  loadingContainer: {
-    alignItems: 'center',
+  emptyStateText: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: theme.text,
+    marginTop: 16,
   },
-  loadingDot: {
-    fontSize: 24,
-    color: '#3498db',
-    marginBottom: 8,
-  },
-  loadingText: {
-    fontSize: 18,
-    color: '#7f8c8d',
-    fontWeight: '500',
-  },
-  messageCard: {
-    backgroundColor: 'white',
-    padding: 24,
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-    maxWidth: '100%',
-    minWidth: 200,
-  },
-  successCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: '#27ae60',
-  },
-  errorCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: '#e74c3c',
-  },
-  resultCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: '#3498db',
-  },
-  messageText: {
+  emptyStateSubtext: {
     fontSize: 16,
-    lineHeight: 24,
+    color: theme.textSecondary,
+    marginTop: 8,
     textAlign: 'center',
   },
-  successText: {
-    color: '#27ae60',
-    fontWeight: '600',
+  messageWrapper: {
+    marginVertical: 8,
   },
-  errorText: {
-    color: '#e74c3c',
-    fontWeight: '500',
+  userMessage: {
+    alignItems: 'flex-end',
   },
-  resultText: {
-    color: '#2c3e50',
-    fontWeight: '500',
-  },
-  placeholderContainer: {
-    alignItems: 'center',
-  },
-  placeholderIcon: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
-  placeholderText: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#2c3e50',
-    marginBottom: 8,
-  },
-  placeholderSubtext: {
-    fontSize: 16,
-    color: '#7f8c8d',
-    textAlign: 'center',
-  },
-  inputContainer: {
-    padding: 20,
-    backgroundColor: 'white',
-    borderTopWidth: 1,
-    borderTopColor: '#ecf0f1',
-  },
-  inputWrapper: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: 12,
+  userMessageContent: {
+    backgroundColor: theme.primary,
+    borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    marginBottom: 16,
-    borderWidth: 2,
-    borderColor: '#ecf0f1',
+    maxWidth: '80%',
+    position: 'relative',
   },
-  input: {
+  userMessageText: {
+    color: 'white',
     fontSize: 16,
-    color: '#2c3e50',
-    minHeight: 24,
-    maxHeight: 80,
+    lineHeight: 20,
   },
-  buttons: {
+  actionBadge: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: theme.success,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  actionBadgeText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  systemMessage: {
+    alignItems: 'flex-start',
+  },
+  systemMessageContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.surface,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    maxWidth: '80%',
+    gap: 8,
+  },
+  successMessage: {
+    borderLeftWidth: 3,
+    borderLeftColor: theme.success,
+  },
+  errorMessage: {
+    borderLeftWidth: 3,
+    borderLeftColor: theme.error,
+  },
+  systemMessageText: {
+    fontSize: 16,
+    lineHeight: 20,
+    color: theme.text,
+  },
+  successText: {
+    color: theme.success,
+  },
+  errorText: {
+    color: theme.error,
+  },
+  resultMessage: {
+    backgroundColor: theme.surface,
+    borderRadius: 20,
+    padding: 16,
+    maxWidth: '90%',
+  },
+  resultHeaderText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: theme.text,
+    marginBottom: 12,
+  },
+  resultItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    backgroundColor: theme.inputBackground,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+  },
+  resultText: {
+    flex: 1,
+    fontSize: 15,
+    color: theme.text,
+    marginRight: 12,
+    lineHeight: 20,
+  },
+  deleteButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: isDark ? 'rgba(255, 69, 58, 0.2)' : '#FFEBEE',
+  },
+  noResultsContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    gap: 8,
+  },
+  noResultsText: {
+    fontSize: 15,
+    color: theme.textSecondary,
+    fontStyle: 'italic',
+  },
+  loadingMessage: {
+    alignItems: 'flex-start',
+    marginVertical: 8,
+  },
+  loadingDots: {
+    flexDirection: 'row',
+    backgroundColor: theme.surface,
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    gap: 4,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: theme.textSecondary,
+  },
+  dot1: {
+    opacity: 0.4,
+  },
+  dot2: {
+    opacity: 0.7,
+  },
+  dot3: {
+    opacity: 1,
+  },
+  inputContainer: {
+    backgroundColor: theme.surface,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    borderTopWidth: 0.5,
+    borderTopColor: theme.border,
+  },
+  inputWrapper: {
+    backgroundColor: theme.inputBackground,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 12,
+    minHeight: 44,
+  },
+  textInput: {
+    fontSize: 16,
+    color: theme.text,
+    maxHeight: 100,
+  },
+  actionButtons: {
     flexDirection: 'row',
     gap: 12,
   },
-  button: {
+  actionButton: {
     flex: 1,
-    padding: 16,
-    borderRadius: 12,
+    flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 12,
+    gap: 8,
   },
   getButton: {
-    backgroundColor: '#3498db',
+    backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
+    borderWidth: 1,
+    borderColor: theme.primary,
   },
   storeButton: {
-    backgroundColor: '#27ae60',
+    backgroundColor: theme.primary,
   },
-  disabledButton: {
-    backgroundColor: '#bdc3c7',
-    shadowOpacity: 0,
-    elevation: 0,
+  getButtonText: {
+    color: theme.primary,
+    fontSize: 16,
+    fontWeight: '600',
   },
-  buttonText: {
+  storeButtonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: '700',
-  },
-  disabledText: {
-    color: '#7f8c8d',
+    fontWeight: '600',
   },
 });
