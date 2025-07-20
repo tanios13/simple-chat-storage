@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Simple Chat Storage",
-    "slug": "simple-chat-storage",
+    "name": "Simple Data Manager",
+    "slug": "simple-data-manager",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -37,6 +37,6 @@
     "experiments": {
       "typedRoutes": true
     },
-    "displayName": "Simple Chat Storage"
+    "displayName": "Simple Data Manager"
   }
 }
