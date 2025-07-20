@@ -28,6 +28,9 @@ interface SettingItem {
 export default function SettingsScreen() {
   const { theme, themeMode, setThemeMode, isDark } = useTheme();
 
+  // Create styles at the top of the component
+  const styles = createStyles(theme, isDark);
+
   const hapticFeedback = () => {
     if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -60,6 +63,42 @@ export default function SettingsScreen() {
       default: return 'System';
     }
   };
+
+  const renderSettingSection = (title: string, items: SettingItem[]) => (
+    <View style={styles.section}>
+      <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{title}</Text>
+      <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
+        {items.map((item, index) => (
+          <TouchableOpacity
+            key={item.id}
+            style={[
+              styles.settingItem,
+              { borderBottomColor: theme.border },
+              index === 0 && styles.firstItem,
+              index === items.length - 1 && styles.lastItem,
+            ]}
+            onPress={item.onPress}
+          >
+            <View style={styles.settingItemLeft}>
+              <View style={[styles.iconContainer, { backgroundColor: item.backgroundColor }]}>
+                <Ionicons name={item.icon} size={22} color={item.iconColor} />
+              </View>
+              <View style={styles.settingItemText}>
+                <Text style={[styles.settingItemTitle, { color: theme.text }]}>{item.title}</Text>
+                {item.subtitle && (
+                  <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>{item.subtitle}</Text>
+                )}
+              </View>
+            </View>
+            <View style={styles.settingItemRight}>
+              {item.rightElement}
+              <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
+            </View>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
 
   const subscriptionSettings: SettingItem[] = [
     {
@@ -168,44 +207,6 @@ export default function SettingsScreen() {
       onPress: () => showComingSoon('Storage management'),
     },
   ];
-
-  const styles = createStyles(theme, isDark);
-
-  const renderSettingSection = (title: string, items: SettingItem[]) => (
-    <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{title}</Text>
-      <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
-        {items.map((item, index) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[
-              styles.settingItem,
-              { borderBottomColor: theme.border },
-              index === 0 && styles.firstItem,
-              index === items.length - 1 && styles.lastItem,
-            ]}
-            onPress={item.onPress}
-          >
-            <View style={styles.settingItemLeft}>
-              <View style={[styles.iconContainer, { backgroundColor: item.backgroundColor }]}>
-                <Ionicons name={item.icon} size={22} color={item.iconColor} />
-              </View>
-              <View style={styles.settingItemText}>
-                <Text style={[styles.settingItemTitle, { color: theme.text }]}>{item.title}</Text>
-                {item.subtitle && (
-                  <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>{item.subtitle}</Text>
-                )}
-              </View>
-            </View>
-            <View style={styles.settingItemRight}>
-              {item.rightElement}
-              <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
-            </View>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </View>
-  );
 
   return (
     <SafeAreaView style={styles.container}>

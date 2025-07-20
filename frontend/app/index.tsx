@@ -8,20 +8,20 @@ import {
   StyleSheet,
   Alert,
   Platform,
-  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import { apiService } from '@/services/ApiService';
 
 interface ChatMessage {
   id: string;
   type: 'user' | 'system' | 'result';
   content: string;
   action?: 'GET' | 'STORE';
-  results?: Array<{ id: string; content: string }>;
+  results?: string[];
   status?: 'success' | 'error';
 }
 
@@ -56,94 +56,80 @@ export default function ChatScreen() {
 
     setMessages(prev => [...prev, userMessage]);
 
-    // Simulate API call delay
-    setTimeout(() => {
+    try {
       if (action === 'STORE') {
-        // Simulate store response
-        const success = Math.random() > 0.3; // 70% success rate
+        const response = await apiService.storeData(prompt);
+        
         const systemMessage: ChatMessage = {
           id: (Date.now() + 1).toString(),
           type: 'system',
-          content: success ? 'Data stored successfully!' : 'Failed to store data. Please try again.',
-          status: success ? 'success' : 'error',
+          content: response.message,
+          status: response.success ? 'success' : 'error',
         };
         setMessages(prev => [...prev, systemMessage]);
       } else {
-        // Simulate GET response with multiple results
-        const resultCount = Math.floor(Math.random() * 4) + 1;
-        const results = Array.from({ length: resultCount }, (_, i) => ({
-          id: `result_${Date.now()}_${i}`,
-          content: `Result ${i + 1}: Sample data for "${prompt}"`,
-        }));
-
-        const resultMessage: ChatMessage = {
-          id: (Date.now() + 1).toString(),
-          type: 'result',
-          content: `Found ${resultCount} result${resultCount > 1 ? 's' : ''}:`,
-          results,
-        };
-        setMessages(prev => [...prev, resultMessage]);
+        const response = await apiService.getData(prompt);
+        
+        if (response.success === false) {
+          const errorMessage: ChatMessage = {
+            id: (Date.now() + 1).toString(),
+            type: 'system',
+            content: response.message,
+            status: 'error',
+          };
+          setMessages(prev => [...prev, errorMessage]);
+        } else {
+          // Parse the response message - it might contain multiple results
+          const resultMessage: ChatMessage = {
+            id: (Date.now() + 1).toString(),
+            type: 'result',
+            content: response.message || 'No relevant information found.',
+            results: response.message ? [response.message] : [],
+          };
+          setMessages(prev => [...prev, resultMessage]);
+        }
       }
+    } catch (error) {
+      console.error('API Error:', error);
+      
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'system',
+        content: `Failed to ${action.toLowerCase()} data. Please check your connection and try again.`,
+        status: 'error',
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
 
     setPrompt('');
   };
 
-  const handleDelete = (resultId: string, messageId: string, resultContent: string) => {
+  const handleDelete = (resultIndex: number, messageId: string) => {
     hapticFeedback();
-    Alert.alert(
-      'Delete Result',
-      `Are you sure you want to delete this result?\n\n"${resultContent.length > 50 ? resultContent.substring(0, 50) + '...' : resultContent}"`,
-      [
-        { 
-          text: 'Cancel', 
-          style: 'cancel',
-          onPress: () => {
-            if (Platform.OS === 'ios') {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            }
+    
+    setMessages(prev =>
+      prev.map(msg => {
+        if (msg.id === messageId && msg.results) {
+          const updatedResults = msg.results.filter((_, index) => index !== resultIndex);
+          
+          if (updatedResults.length === 0) {
+            return {
+              ...msg,
+              content: 'All results have been deleted.',
+              results: [],
+            };
           }
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            if (Platform.OS === 'ios') {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            }
-            
-            // Here you would call your delete API
-            console.log('Delete result:', resultId);
-            
-            // Remove the result from the message
-            setMessages(prev =>
-              prev.map(msg => {
-                if (msg.id === messageId) {
-                  const updatedResults = msg.results?.filter(r => r.id !== resultId) || [];
-                  
-                  // If no results left, you might want to remove the entire message
-                  // or show a "No results remaining" message
-                  if (updatedResults.length === 0) {
-                    return {
-                      ...msg,
-                      content: 'All results have been deleted.',
-                      results: [],
-                    };
-                  }
-                  
-                  return {
-                    ...msg,
-                    content: `Found ${updatedResults.length} result${updatedResults.length > 1 ? 's' : ''}:`,
-                    results: updatedResults,
-                  };
-                }
-                return msg;
-              })
-            );
-          },
-        },
-      ]
+          
+          return {
+            ...msg,
+            content: `Found ${updatedResults.length} result${updatedResults.length > 1 ? 's' : ''}:`,
+            results: updatedResults,
+          };
+        }
+        return msg;
+      })
     );
   };
 
@@ -213,14 +199,14 @@ export default function ChatScreen() {
             {message.type === 'result' && (
               <View style={styles.systemMessage}>
                 <View style={styles.resultMessage}>
-                  <Text style={styles.resultHeaderText}>{message.content}</Text>
+                  <Text style={styles.resultHeaderText}>Search Results:</Text>
                   {message.results && message.results.length > 0 ? (
-                    message.results.map((result) => (
-                      <View key={result.id} style={styles.resultItem}>
-                        <Text style={styles.resultText}>{result.content}</Text>
+                    message.results.map((result, index) => (
+                      <View key={index} style={styles.resultItem}>
+                        <Text style={styles.resultText}>{result}</Text>
                         <TouchableOpacity
                           style={styles.deleteButton}
-                          onPress={() => handleDelete(result.id, message.id, result.content)}
+                          onPress={() => handleDelete(index, message.id)}
                         >
                           <Ionicons name="trash-outline" size={16} color={theme.error} />
                         </TouchableOpacity>
@@ -228,8 +214,8 @@ export default function ChatScreen() {
                     ))
                   ) : (
                     <View style={styles.noResultsContainer}>
-                      <Ionicons name="trash-outline" size={24} color={theme.textSecondary} />
-                      <Text style={styles.noResultsText}>No results remaining</Text>
+                      <Ionicons name="search-outline" size={24} color={theme.textSecondary} />
+                      <Text style={styles.noResultsText}>No results found</Text>
                     </View>
                   )}
                 </View>
@@ -411,7 +397,7 @@ const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   },
   resultItem: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     backgroundColor: theme.inputBackground,
     borderRadius: 12,
@@ -423,6 +409,7 @@ const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
     fontSize: 15,
     color: theme.text,
     marginRight: 12,
+    lineHeight: 20,
   },
   deleteButton: {
     padding: 8,
