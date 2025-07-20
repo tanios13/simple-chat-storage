@@ -1,5 +1,6 @@
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { Stack } from "expo-router";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
   unsavedChangesWarning: false,
@@ -7,8 +8,10 @@ const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
 
 export default function RootLayout() {
   return (
-    <ConvexProvider client={convex}>
-      <Stack screenOptions={{ headerShown: false }} />
-    </ConvexProvider>
+    <ThemeProvider>
+      <ConvexProvider client={convex}>
+        <Stack screenOptions={{ headerShown: false }} />
+      </ConvexProvider>
+    </ThemeProvider>
   );
 }

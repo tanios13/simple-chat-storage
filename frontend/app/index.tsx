@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { useTheme } from '@/contexts/ThemeContext';
 
 interface ChatMessage {
   id: string;
@@ -25,6 +26,7 @@ interface ChatMessage {
 }
 
 export default function ChatScreen() {
+  const { theme, isDark } = useTheme();
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -88,30 +90,56 @@ export default function ChatScreen() {
     setPrompt('');
   };
 
-  const handleDelete = (resultId: string, messageId: string) => {
+  const handleDelete = (resultId: string, messageId: string, resultContent: string) => {
     hapticFeedback();
     Alert.alert(
       'Delete Result',
-      'Are you sure you want to delete this result?',
+      `Are you sure you want to delete this result?\n\n"${resultContent.length > 50 ? resultContent.substring(0, 50) + '...' : resultContent}"`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Cancel', 
+          style: 'cancel',
+          onPress: () => {
+            if (Platform.OS === 'ios') {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }
+          }
+        },
         {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
+            if (Platform.OS === 'ios') {
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            }
+            
             // Here you would call your delete API
             console.log('Delete result:', resultId);
             
             // Remove the result from the message
             setMessages(prev =>
-              prev.map(msg =>
-                msg.id === messageId
-                  ? {
+              prev.map(msg => {
+                if (msg.id === messageId) {
+                  const updatedResults = msg.results?.filter(r => r.id !== resultId) || [];
+                  
+                  // If no results left, you might want to remove the entire message
+                  // or show a "No results remaining" message
+                  if (updatedResults.length === 0) {
+                    return {
                       ...msg,
-                      results: msg.results?.filter(r => r.id !== resultId),
-                    }
-                  : msg
-              )
+                      content: 'All results have been deleted.',
+                      results: [],
+                    };
+                  }
+                  
+                  return {
+                    ...msg,
+                    content: `Found ${updatedResults.length} result${updatedResults.length > 1 ? 's' : ''}:`,
+                    results: updatedResults,
+                  };
+                }
+                return msg;
+              })
             );
           },
         },
@@ -124,13 +152,15 @@ export default function ChatScreen() {
     router.push('/settings');
   };
 
+  const styles = createStyles(theme, isDark);
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Chat Assistant</Text>
         <TouchableOpacity style={styles.settingsButton} onPress={openSettings}>
-          <Ionicons name="settings-outline" size={24} color="#007AFF" />
+          <Ionicons name="settings-outline" size={24} color={theme.primary} />
         </TouchableOpacity>
       </View>
 
@@ -138,7 +168,7 @@ export default function ChatScreen() {
       <ScrollView style={styles.messagesContainer} showsVerticalScrollIndicator={false}>
         {messages.length === 0 && (
           <View style={styles.emptyState}>
-            <Ionicons name="chatbubbles-outline" size={64} color="#C7C7CC" />
+            <Ionicons name="chatbubbles-outline" size={64} color={theme.textSecondary} />
             <Text style={styles.emptyStateText}>Start a conversation</Text>
             <Text style={styles.emptyStateSubtext}>
               Enter your prompt and choose GET or STORE
@@ -168,7 +198,7 @@ export default function ChatScreen() {
                   <Ionicons
                     name={message.status === 'success' ? 'checkmark-circle' : 'alert-circle'}
                     size={20}
-                    color={message.status === 'success' ? '#34C759' : '#FF3B30'}
+                    color={message.status === 'success' ? theme.success : theme.error}
                   />
                   <Text style={[
                     styles.systemMessageText,
@@ -184,17 +214,24 @@ export default function ChatScreen() {
               <View style={styles.systemMessage}>
                 <View style={styles.resultMessage}>
                   <Text style={styles.resultHeaderText}>{message.content}</Text>
-                  {message.results?.map((result) => (
-                    <View key={result.id} style={styles.resultItem}>
-                      <Text style={styles.resultText}>{result.content}</Text>
-                      <TouchableOpacity
-                        style={styles.deleteButton}
-                        onPress={() => handleDelete(result.id, message.id)}
-                      >
-                        <Ionicons name="trash-outline" size={16} color="#FF3B30" />
-                      </TouchableOpacity>
+                  {message.results && message.results.length > 0 ? (
+                    message.results.map((result) => (
+                      <View key={result.id} style={styles.resultItem}>
+                        <Text style={styles.resultText}>{result.content}</Text>
+                        <TouchableOpacity
+                          style={styles.deleteButton}
+                          onPress={() => handleDelete(result.id, message.id, result.content)}
+                        >
+                          <Ionicons name="trash-outline" size={16} color={theme.error} />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  ) : (
+                    <View style={styles.noResultsContainer}>
+                      <Ionicons name="trash-outline" size={24} color={theme.textSecondary} />
+                      <Text style={styles.noResultsText}>No results remaining</Text>
                     </View>
-                  ))}
+                  )}
                 </View>
               </View>
             )}
@@ -218,7 +255,7 @@ export default function ChatScreen() {
           <TextInput
             style={styles.textInput}
             placeholder="Enter your prompt..."
-            placeholderTextColor="#8E8E93"
+            placeholderTextColor={theme.textSecondary}
             value={prompt}
             onChangeText={setPrompt}
             multiline
@@ -232,7 +269,7 @@ export default function ChatScreen() {
             onPress={() => handleAction('GET')}
             disabled={isLoading}
           >
-            <Ionicons name="download-outline" size={20} color="#007AFF" />
+            <Ionicons name="download-outline" size={20} color={theme.primary} />
             <Text style={styles.getButtonText}>GET</Text>
           </TouchableOpacity>
           
@@ -250,10 +287,10 @@ export default function ChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: theme.background,
   },
   header: {
     flexDirection: 'row',
@@ -261,14 +298,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#C6C6C8',
+    borderBottomColor: theme.border,
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#000',
+    color: theme.text,
   },
   settingsButton: {
     padding: 8,
@@ -286,12 +323,12 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: 22,
     fontWeight: '600',
-    color: '#000',
+    color: theme.text,
     marginTop: 16,
   },
   emptyStateSubtext: {
     fontSize: 16,
-    color: '#8E8E93',
+    color: theme.textSecondary,
     marginTop: 8,
     textAlign: 'center',
   },
@@ -302,7 +339,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   userMessageContent: {
-    backgroundColor: '#007AFF',
+    backgroundColor: theme.primary,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -318,7 +355,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -8,
     right: -8,
-    backgroundColor: '#34C759',
+    backgroundColor: theme.success,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -334,7 +371,7 @@ const styles = StyleSheet.create({
   systemMessageContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -343,24 +380,25 @@ const styles = StyleSheet.create({
   },
   successMessage: {
     borderLeftWidth: 3,
-    borderLeftColor: '#34C759',
+    borderLeftColor: theme.success,
   },
   errorMessage: {
     borderLeftWidth: 3,
-    borderLeftColor: '#FF3B30',
+    borderLeftColor: theme.error,
   },
   systemMessageText: {
     fontSize: 16,
     lineHeight: 20,
+    color: theme.text,
   },
   successText: {
-    color: '#34C759',
+    color: theme.success,
   },
   errorText: {
-    color: '#FF3B30',
+    color: theme.error,
   },
   resultMessage: {
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     borderRadius: 20,
     padding: 16,
     maxWidth: '90%',
@@ -368,14 +406,14 @@ const styles = StyleSheet.create({
   resultHeaderText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#000',
+    color: theme.text,
     marginBottom: 12,
   },
   resultItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F2F2F7',
+    backgroundColor: theme.inputBackground,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
@@ -383,13 +421,23 @@ const styles = StyleSheet.create({
   resultText: {
     flex: 1,
     fontSize: 15,
-    color: '#000',
+    color: theme.text,
     marginRight: 12,
   },
   deleteButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#FFEBEE',
+    backgroundColor: isDark ? 'rgba(255, 69, 58, 0.2)' : '#FFEBEE',
+  },
+  noResultsContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    gap: 8,
+  },
+  noResultsText: {
+    fontSize: 15,
+    color: theme.textSecondary,
+    fontStyle: 'italic',
   },
   loadingMessage: {
     alignItems: 'flex-start',
@@ -397,7 +445,7 @@ const styles = StyleSheet.create({
   },
   loadingDots: {
     flexDirection: 'row',
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     borderRadius: 20,
     paddingHorizontal: 20,
     paddingVertical: 16,
@@ -407,7 +455,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#C7C7CC',
+    backgroundColor: theme.textSecondary,
   },
   dot1: {
     opacity: 0.4,
@@ -419,14 +467,14 @@ const styles = StyleSheet.create({
     opacity: 1,
   },
   inputContainer: {
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderTopWidth: 0.5,
-    borderTopColor: '#C6C6C8',
+    borderTopColor: theme.border,
   },
   inputWrapper: {
-    backgroundColor: '#F2F2F7',
+    backgroundColor: theme.inputBackground,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -435,7 +483,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     fontSize: 16,
-    color: '#000',
+    color: theme.text,
     maxHeight: 100,
   },
   actionButtons: {
@@ -452,15 +500,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   getButton: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
     borderWidth: 1,
-    borderColor: '#007AFF',
+    borderColor: theme.primary,
   },
   storeButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: theme.primary,
   },
   getButtonText: {
-    color: '#007AFF',
+    color: theme.primary,
     fontSize: 16,
     fontWeight: '600',
   },

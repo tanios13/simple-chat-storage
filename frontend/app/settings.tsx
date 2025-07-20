@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { useTheme, ThemeMode } from '@/contexts/ThemeContext';
 
 interface SettingItem {
   id: string;
@@ -21,9 +22,12 @@ interface SettingItem {
   iconColor: string;
   backgroundColor: string;
   onPress: () => void;
+  rightElement?: React.ReactNode;
 }
 
 export default function SettingsScreen() {
+  const { theme, themeMode, setThemeMode, isDark } = useTheme();
+
   const hapticFeedback = () => {
     if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -40,6 +44,23 @@ export default function SettingsScreen() {
     Alert.alert('Coming Soon', `${feature} will be available in a future update.`);
   };
 
+  const handleThemeChange = () => {
+    hapticFeedback();
+    const modes: ThemeMode[] = ['system', 'light', 'dark'];
+    const currentIndex = modes.indexOf(themeMode);
+    const nextIndex = (currentIndex + 1) % modes.length;
+    setThemeMode(modes[nextIndex]);
+  };
+
+  const getThemeDisplayText = () => {
+    switch (themeMode) {
+      case 'light': return 'Light';
+      case 'dark': return 'Dark';
+      case 'system': return 'System';
+      default: return 'System';
+    }
+  };
+
   const subscriptionSettings: SettingItem[] = [
     {
       id: 'plan',
@@ -47,7 +68,7 @@ export default function SettingsScreen() {
       subtitle: 'Free Plan',
       icon: 'diamond-outline',
       iconColor: '#FF9500',
-      backgroundColor: '#FFF3E0',
+      backgroundColor: isDark ? 'rgba(255, 149, 0, 0.2)' : '#FFF3E0',
       onPress: () => showComingSoon('Subscription management'),
     },
     {
@@ -55,8 +76,8 @@ export default function SettingsScreen() {
       title: 'Upgrade to Pro',
       subtitle: 'Unlock premium features',
       icon: 'rocket-outline',
-      iconColor: '#007AFF',
-      backgroundColor: '#E3F2FD',
+      iconColor: theme.primary,
+      backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
       onPress: () => showComingSoon('Pro upgrade'),
     },
     {
@@ -64,8 +85,8 @@ export default function SettingsScreen() {
       title: 'Billing History',
       subtitle: 'View past payments',
       icon: 'receipt-outline',
-      iconColor: '#34C759',
-      backgroundColor: '#E8F5E8',
+      iconColor: theme.success,
+      backgroundColor: isDark ? 'rgba(48, 209, 88, 0.2)' : '#E8F5E8',
       onPress: () => showComingSoon('Billing history'),
     },
   ];
@@ -76,8 +97,8 @@ export default function SettingsScreen() {
       title: 'Profile',
       subtitle: 'Manage your account details',
       icon: 'person-outline',
-      iconColor: '#007AFF',
-      backgroundColor: '#E3F2FD',
+      iconColor: theme.primary,
+      backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
       onPress: () => showComingSoon('Profile management'),
     },
     {
@@ -85,8 +106,8 @@ export default function SettingsScreen() {
       title: 'Security & Privacy',
       subtitle: 'Password and privacy settings',
       icon: 'shield-checkmark-outline',
-      iconColor: '#34C759',
-      backgroundColor: '#E8F5E8',
+      iconColor: theme.success,
+      backgroundColor: isDark ? 'rgba(48, 209, 88, 0.2)' : '#E8F5E8',
       onPress: () => showComingSoon('Security settings'),
     },
     {
@@ -95,7 +116,7 @@ export default function SettingsScreen() {
       subtitle: 'Export or delete your data',
       icon: 'cloud-download-outline',
       iconColor: '#FF9500',
-      backgroundColor: '#FFF3E0',
+      backgroundColor: isDark ? 'rgba(255, 149, 0, 0.2)' : '#FFF3E0',
       onPress: () => showComingSoon('Data management'),
     },
   ];
@@ -106,26 +127,35 @@ export default function SettingsScreen() {
       title: 'Notifications',
       subtitle: 'Push notification preferences',
       icon: 'notifications-outline',
-      iconColor: '#FF3B30',
-      backgroundColor: '#FFEBEE',
+      iconColor: theme.error,
+      backgroundColor: isDark ? 'rgba(255, 69, 58, 0.2)' : '#FFEBEE',
       onPress: () => showComingSoon('Notification settings'),
     },
     {
       id: 'appearance',
       title: 'Appearance',
-      subtitle: 'Theme and display options',
+      subtitle: getThemeDisplayText(),
       icon: 'color-palette-outline',
       iconColor: '#AF52DE',
-      backgroundColor: '#F3E5F5',
-      onPress: () => showComingSoon('Appearance settings'),
+      backgroundColor: isDark ? 'rgba(175, 82, 222, 0.2)' : '#F3E5F5',
+      onPress: handleThemeChange,
+      rightElement: (
+        <View style={styles.themeIndicator}>
+          <Ionicons 
+            name={themeMode === 'dark' ? 'moon' : themeMode === 'light' ? 'sunny' : 'phone-portrait-outline'} 
+            size={16} 
+            color={theme.textSecondary} 
+          />
+        </View>
+      ),
     },
     {
       id: 'language',
       title: 'Language',
       subtitle: 'English',
       icon: 'language-outline',
-      iconColor: '#007AFF',
-      backgroundColor: '#E3F2FD',
+      iconColor: theme.primary,
+      backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
       onPress: () => showComingSoon('Language settings'),
     },
     {
@@ -133,21 +163,24 @@ export default function SettingsScreen() {
       title: 'Storage',
       subtitle: 'Manage app storage',
       icon: 'server-outline',
-      iconColor: '#8E8E93',
-      backgroundColor: '#F2F2F7',
+      iconColor: theme.textSecondary,
+      backgroundColor: isDark ? 'rgba(142, 142, 147, 0.2)' : '#F2F2F7',
       onPress: () => showComingSoon('Storage management'),
     },
   ];
 
+  const styles = createStyles(theme, isDark);
+
   const renderSettingSection = (title: string, items: SettingItem[]) => (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.sectionContent}>
+      <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{title}</Text>
+      <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
         {items.map((item, index) => (
           <TouchableOpacity
             key={item.id}
             style={[
               styles.settingItem,
+              { borderBottomColor: theme.border },
               index === 0 && styles.firstItem,
               index === items.length - 1 && styles.lastItem,
             ]}
@@ -158,13 +191,16 @@ export default function SettingsScreen() {
                 <Ionicons name={item.icon} size={22} color={item.iconColor} />
               </View>
               <View style={styles.settingItemText}>
-                <Text style={styles.settingItemTitle}>{item.title}</Text>
+                <Text style={[styles.settingItemTitle, { color: theme.text }]}>{item.title}</Text>
                 {item.subtitle && (
-                  <Text style={styles.settingItemSubtitle}>{item.subtitle}</Text>
+                  <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>{item.subtitle}</Text>
                 )}
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
+            <View style={styles.settingItemRight}>
+              {item.rightElement}
+              <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
+            </View>
           </TouchableOpacity>
         ))}
       </View>
@@ -176,7 +212,7 @@ export default function SettingsScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <Ionicons name="chevron-back" size={24} color="#007AFF" />
+          <Ionicons name="chevron-back" size={24} color={theme.primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Settings</Text>
         <View style={styles.headerRight} />
@@ -186,7 +222,7 @@ export default function SettingsScreen() {
         {/* Profile Header */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
-            <Ionicons name="person" size={40} color="#007AFF" />
+            <Ionicons name="person" size={40} color={theme.primary} />
           </View>
           <View style={styles.profileInfo}>
             <Text style={styles.profileName}>John Doe</Text>
@@ -207,22 +243,22 @@ export default function SettingsScreen() {
 
         {/* Support Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Support</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Support</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <TouchableOpacity 
-              style={[styles.settingItem, styles.firstItem]}
+              style={[styles.settingItem, styles.firstItem, { borderBottomColor: theme.border }]}
               onPress={() => showComingSoon('Help center')}
             >
               <View style={styles.settingItemLeft}>
-                <View style={[styles.iconContainer, { backgroundColor: '#E3F2FD' }]}>
-                  <Ionicons name="help-circle-outline" size={22} color="#007AFF" />
+                <View style={[styles.iconContainer, { backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD' }]}>
+                  <Ionicons name="help-circle-outline" size={22} color={theme.primary} />
                 </View>
                 <View style={styles.settingItemText}>
-                  <Text style={styles.settingItemTitle}>Help Center</Text>
-                  <Text style={styles.settingItemSubtitle}>FAQs and support</Text>
+                  <Text style={[styles.settingItemTitle, { color: theme.text }]}>Help Center</Text>
+                  <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>FAQs and support</Text>
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
+              <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
             </TouchableOpacity>
             
             <TouchableOpacity 
@@ -230,33 +266,33 @@ export default function SettingsScreen() {
               onPress={() => showComingSoon('Contact support')}
             >
               <View style={styles.settingItemLeft}>
-                <View style={[styles.iconContainer, { backgroundColor: '#E8F5E8' }]}>
-                  <Ionicons name="mail-outline" size={22} color="#34C759" />
+                <View style={[styles.iconContainer, { backgroundColor: isDark ? 'rgba(48, 209, 88, 0.2)' : '#E8F5E8' }]}>
+                  <Ionicons name="mail-outline" size={22} color={theme.success} />
                 </View>
                 <View style={styles.settingItemText}>
-                  <Text style={styles.settingItemTitle}>Contact Support</Text>
-                  <Text style={styles.settingItemSubtitle}>Get help from our team</Text>
+                  <Text style={[styles.settingItemTitle, { color: theme.text }]}>Contact Support</Text>
+                  <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>Get help from our team</Text>
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
+              <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* App Info */}
         <View style={styles.appInfo}>
-          <Text style={styles.appInfoText}>Version 1.0.0</Text>
-          <Text style={styles.appInfoText}>© 2024 Chat Assistant</Text>
+          <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>Version 1.0.0</Text>
+          <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>© 2024 Chat Assistant</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: theme.background,
   },
   header: {
     flexDirection: 'row',
@@ -264,9 +300,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 16,
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#C6C6C8',
+    borderBottomColor: theme.border,
   },
   backButton: {
     padding: 8,
@@ -274,7 +310,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#000',
+    color: theme.text,
   },
   headerRight: {
     width: 40,
@@ -285,7 +321,7 @@ const styles = StyleSheet.create({
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
+    backgroundColor: theme.surface,
     paddingHorizontal: 20,
     paddingVertical: 20,
     marginBottom: 32,
@@ -294,7 +330,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#E3F2FD',
+    backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
@@ -305,18 +341,18 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#000',
+    color: theme.text,
     marginBottom: 4,
   },
   profileEmail: {
     fontSize: 16,
-    color: '#8E8E93',
+    color: theme.textSecondary,
   },
   editButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#007AFF',
+    backgroundColor: theme.primary,
   },
   editButtonText: {
     color: 'white',
@@ -329,14 +365,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#8E8E93',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 8,
     marginHorizontal: 20,
   },
   sectionContent: {
-    backgroundColor: 'white',
     marginHorizontal: 16,
     borderRadius: 12,
     overflow: 'hidden',
@@ -348,7 +382,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#C6C6C8',
   },
   firstItem: {
     borderTopLeftRadius: 12,
@@ -364,6 +397,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
+  settingItemRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   iconContainer: {
     width: 32,
     height: 32,
@@ -378,12 +416,13 @@ const styles = StyleSheet.create({
   settingItemTitle: {
     fontSize: 17,
     fontWeight: '400',
-    color: '#000',
     marginBottom: 2,
   },
   settingItemSubtitle: {
     fontSize: 15,
-    color: '#8E8E93',
+  },
+  themeIndicator: {
+    marginRight: 4,
   },
   appInfo: {
     alignItems: 'center',
@@ -392,7 +431,6 @@ const styles = StyleSheet.create({
   },
   appInfoText: {
     fontSize: 14,
-    color: '#8E8E93',
     marginBottom: 4,
   },
 });
