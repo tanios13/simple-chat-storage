@@ -3,28 +3,20 @@ from src.embeddings.sentence_transformers_embedding import SentenceTransformersE
 from src.embeddings.openai_embedding import OpenAIEmbedding
 from src.models.openai_model import OpenAIModel
 
-from src.categories import CategoryClassifier
 from typing import List, Tuple
 
 class LLMService:
     def __init__(self):
-        self.model = HuggingFaceModel()
+        #self.model = HuggingFaceModel()
         self.embedding_model = SentenceTransformersEmbedding()
-        self.category_classifier = CategoryClassifier(self.embedding_model)
 
     
-    def prepare_text(self, text: str, n: int = 2) -> Tuple[str, List[Tuple[str, float]]]:
+    def prepare_text(self, text: str) -> str:
         """
-        Prepare text to store it in the vector database (#TODO: add rephrasing or correcting typos).
-        Now returns top n categories with their similarity scores.
-        
-        Returns:
-            Tuple of (prepared_text, list_of_category_tuples)
-            where each category tuple is (category_id, similarity_score)
+        Prepare text to store it in the vector database
         """
-        top_categories = self.category_classifier.classify_text(text, n=n)
         prepared_text = text.strip()
-        return prepared_text, top_categories
+        return prepared_text
         
     def get_embedding(self, text: str) -> List[float]:
         """

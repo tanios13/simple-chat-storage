@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from src.llm_service import LLMService
-from src.vector_service import VectorService
+from src.services.llm_service import LLMService
+from src.services.vector_service import VectorService
 
 class StoreRequest(BaseModel):
     text: str
