@@ -13,16 +13,16 @@ class LLMService:
         self.category_classifier = CategoryClassifier(self.embedding_model)
 
     
-    def prepare_text(self, text: str) -> Tuple[str, List[Tuple[str, float]]]:
+    def prepare_text(self, text: str, n: int = 2) -> Tuple[str, List[Tuple[str, float]]]:
         """
         Prepare text to store it in the vector database (#TODO: add rephrasing or correcting typos).
-        Now returns top 2 categories with their similarity scores.
+        Now returns top n categories with their similarity scores.
         
         Returns:
             Tuple of (prepared_text, list_of_category_tuples)
             where each category tuple is (category_id, similarity_score)
         """
-        top_categories = self.category_classifier.classify_text(text, n=2)
+        top_categories = self.category_classifier.classify_text(text, n=n)
         prepared_text = text.strip()
         return prepared_text, top_categories
         

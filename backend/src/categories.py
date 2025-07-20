@@ -13,89 +13,90 @@ class CategoryClassifier:
         self.embedding_model = embedding_model
         self.categories = {
             "personal_knowledge": {
-                "name": "Personal Knowledge & Memory Aids",
+                "name": "Personal Knowledge",
                 "keywords": [
-                    "definition of", "what is", "explain", "summary of", "book summary", 
-                    "article about", "podcast notes", "quote", "lesson learned", 
-                    "reflection", "learned today", "study notes", "remember that"
+                    "definition of", "what is", "explain", "summary of", "quote", 
+                    "lesson learned", "reflection", "learned today", "insight", 
+                    "fun fact", "remember that"
                 ]
             },
             "time_sensitive": {
-                "name": "Time-Sensitive & Reminder Notes", 
+                "name": "Time-Sensitive Tasks", 
                 "keywords": [
-                    "reminder", "todo", "buy", "appointment", "meeting", "deadline",
-                    "due date", "renew", "submit", "days till", "countdown", 
-                    "worked out", "habit", "schedule", "calendar"
+                    "reminder", "todo", "due", "appointment", "deadline",
+                    "submit", "renew", "days till", "countdown", 
+                    "habit", "task", "set alarm", "reschedule"
                 ]
             },
             "work_productivity": {
                 "name": "Work & Productivity",
                 "keywords": [
-                    "meeting notes", "project", "standup", "feedback", "code", 
-                    "development", "work goal", "KPI", "performance", "team",
-                    "client", "business", "presentation", "report"
+                    "standup", "project", "task list", "feedback", "code", 
+                    "development", "KPI", "performance", "team", "client", 
+                    "presentation", "work goal", "work report"
                 ]
             },
             "study_research": {
                 "name": "Study & Research",
                 "keywords": [
-                    "lecture", "research", "paper", "study", "academic", "citation",
-                    "flashcard", "exam", "homework", "thesis", "journal article",
-                    "experiment", "hypothesis", "methodology"
+                    "lecture", "research", "paper", "academic", "citation",
+                    "flashcard", "exam", "homework", "thesis", "study group",
+                    "methodology", "experiment", "journal article"
                 ]
             },
             "communication_social": {
                 "name": "Communication & Social",
                 "keywords": [
-                    "person likes", "friend", "conversation", "gift idea", "birthday",
-                    "anniversary", "contact", "relationship", "social", "party",
-                    "wedding", "celebration", "family"
+                    "friend", "conversation", "gift idea", "birthday",
+                    "anniversary", "contact", "relationship", "family", "social event",
+                    "celebration", "party", "call", "text"
                 ]
             },
             "shopping_lists": {
                 "name": "Shopping & Lists",
                 "keywords": [
-                    "grocery", "shopping list", "buy", "wishlist", "amazon", 
-                    "packing list", "items", "purchase", "store", "mall"
+                    "grocery list", "shopping list", "wishlist", "buy from", 
+                    "order", "purchase", "store list", "to buy", "pack list",
+                    "cart", "mall"
                 ]
             },
             "personal_life": {
                 "name": "Personal Life",
                 "keywords": [
-                    "journal", "diary", "mood", "feeling", "dream", "goal", 
-                    "resolution", "grateful", "gratitude", "personal", "emotion",
-                    "meditation", "therapy", "self-care"
+                    "journal", "diary", "mood", "emotion", "feeling", "dream", 
+                    "goal", "resolution", "self-care", "therapy", "mental health",
+                    "reflection", "grateful", "habit tracker"
                 ]
             },
             "finance": {
                 "name": "Finance",
                 "keywords": [
-                    "budget", "expense", "cost", "money", "subscription", "payment",
-                    "investment", "savings", "bank", "credit", "debt", "tax",
-                    "financial", "income", "salary"
+                    "budget", "expenses", "money", "subscription", "payment",
+                    "investment", "savings", "debt", "income", "tax",
+                    "bank", "salary", "credit card", "invoice"
                 ]
             },
             "home_lifestyle": {
                 "name": "Home & Lifestyle",
                 "keywords": [
-                    "recipe", "cooking", "maintenance", "repair", "home", "house",
-                    "garden", "pet", "dog", "cat", "plant", "cleaning", "furniture"
+                    "recipe", "cooking", "maintenance", "cleaning", "repair",
+                    "furniture", "home", "house", "garden", "pet care", "plant"
                 ]
             },
             "travel": {
                 "name": "Travel",
                 "keywords": [
-                    "travel", "trip", "flight", "hotel", "visa", "passport",
-                    "vacation", "destination", "restaurant", "places to visit",
-                    "itinerary", "booking"
+                    "flight", "trip", "hotel", "itinerary", "vacation", 
+                    "visa", "passport", "travel plan", "destination", "packing",
+                    "places to visit", "restaurant"
                 ]
             },
             "miscellaneous": {
-                "name": "Miscellaneous & Utility",
+                "name": "Miscellaneous",
                 "keywords": [
-                    "link", "bookmark", "password", "wifi", "serial number",
-                    "warranty", "medical", "blood type", "allergy", "license plate",
-                    "settings", "backup", "utility"
+                    "wifi", "password", "link", "license", "serial number", 
+                    "settings", "warranty", "backup", "utility", "blood type", 
+                    "medical info", "allergy", "ID number"
                 ]
             }
         }

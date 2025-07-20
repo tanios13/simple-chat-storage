@@ -25,38 +25,6 @@ class VectorService:
                 ids=[doc_id]
             )
             doc_ids.append(doc_id)
-            print(f"✅ Stored in category: {category}")
-        
-        return doc_ids
-    
-    import chromadb
-from typing import List, Dict
-import uuid
-
-class VectorService:
-    def __init__(self):
-        self.client = chromadb.PersistentClient(path="./chroma_db")
-        self.collection = self.client.get_or_create_collection(name="chat_data")
-    
-    def store(self, content: str, embedding: List[float], categories: List[str]) -> List[str]:
-        """
-        Store content in multiple categories
-        """
-        doc_ids = []
-        
-        for category in categories:
-            doc_id = str(uuid.uuid4())
-            collection_name = f"chat_data_{category}"
-            collection = self.client.get_or_create_collection(name=collection_name)
-            
-            collection.add(
-                embeddings=[embedding],
-                documents=[content],
-                metadatas=[{"category": category}],
-                ids=[doc_id]
-            )
-            doc_ids.append(doc_id)
-            print(f"✅ Stored in category: {category}")
         
         return doc_ids
     

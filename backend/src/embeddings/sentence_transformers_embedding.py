@@ -14,7 +14,7 @@ class SentenceTransformersEmbedding(BaseEmbeddingModel):
         """
         print(f"Loading Sentence Transformers model: {model_name}...")
         self.model = SentenceTransformer(model_name)
-        print(f"✅ Embedding model loaded successfully! Dimension")
+        print(f"✅ Embedding model loaded successfully!")
     
     def get_embedding(self, text: str) -> List[float]:
         """Get embedding for a single text."""
