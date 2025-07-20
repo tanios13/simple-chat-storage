@@ -21,8 +21,8 @@ class ChatAPI:
         async def store_data(request: StoreRequest):
             """Store text: LLM analyze -> embed -> vector DB"""
             try:
-                prepared_text, category = self.llm.prepare_text(request.text)
                 embedding = self.llm.get_embedding(prepared_text)
+                prepared_text, category = self.llm.prepare_text(request.text)
                 self.vector_db.store(prepared_text, embedding, category)
                 category_name = self.llm.category_classifier.get_category_name(category)
 

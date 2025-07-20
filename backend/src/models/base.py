@@ -17,9 +17,3 @@ class BaseTextModel(ABC):
             Generated text response
         """
         pass
-    
-    @property
-    @abstractmethod
-    def model_name(self) -> str:
-        """Return the model name/identifier."""
-        pass

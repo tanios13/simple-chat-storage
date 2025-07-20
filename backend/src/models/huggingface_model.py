@@ -48,7 +48,3 @@ class HuggingFaceModel(BaseTextModel):
         except Exception as e:
             print(f"Text generation failed: {e}")
             return ""
-    
-    @property
-    def model_name(self) -> str:
-        return self._model_name
