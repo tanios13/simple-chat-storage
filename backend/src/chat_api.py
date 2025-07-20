@@ -21,15 +21,13 @@ class ChatAPI:
         async def store_data(request: StoreRequest):
             """Store text: LLM analyze -> embed -> vector DB"""
             try:
-                embedding = self.llm.get_embedding(prepared_text)
-                prepared_text, category = self.llm.prepare_text(request.text)
-                self.vector_db.store(prepared_text, embedding, category)
-                category_name = self.llm.category_classifier.get_category_name(category)
+                embedding = self.llm.get_embedding(request.text)
+                #prepared_text, category = self.llm.prepare_text(request.text)
+                self.vector_db.store(request.text, embedding)
 
                 return {
                     "success": True,
-                    "message": f"Stored in {category_name}",
-                    "category": category
+                    "message": f"Stored: {request.text}",
                 }
             
             except Exception as e:
@@ -42,13 +40,13 @@ class ChatAPI:
         async def get_data(request: GetRequest):
             """Get data: embed query -> vector search"""
             try:
-                prepared_query, category = self.llm.prepare_text(request.query)
+                #prepared_query, category = self.llm.prepare_text(request.query)
 
                 # 1. Get query embedding
-                query_embedding = self.llm.get_embedding(prepared_query)
+                query_embedding = self.llm.get_embedding(request.query)
                 
                 # 2. Search vector DB
-                results = self.vector_db.search(query_embedding, category)
+                results = self.vector_db.search(query_embedding)
 
                 # 3. Format results
                 #formatted_results = self.llm.format_results(request.query, results)

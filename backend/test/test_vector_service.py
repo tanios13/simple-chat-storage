@@ -6,7 +6,7 @@ from collections import defaultdict
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.embeddings.sentence_transformers_embedding import SentenceTransformersEmbedding
-from src.vector_service import VectorService
+from src.services.vector_service import VectorService
 
 def load_data():
     with open("./test/data/scenarios.json", 'r') as f:
@@ -211,9 +211,11 @@ def test_reranker(scenarios, topk=5):
             for i, r in enumerate(f['reranked_results'], 1):
                 print(f"{i}. {r}")
 
+
+
 if __name__ == "__main__":
     data = load_data()
     print(f"Loaded {len(data)} scenarios")
     test_scenarios(data, topk=3)
     #test_one_by_one_scenarios(data, topk=3)
-    test_reranker(data, topk=3)
+    #test_reranker(data, topk=3)
