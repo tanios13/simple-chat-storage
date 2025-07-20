@@ -21,7 +21,7 @@ class ChatAPI:
         async def store_data(request: StoreRequest):
             """Store text: LLM analyze -> embed -> vector DB"""
             try:
-                prepared_text, category = self.llm.prepare_text_with_category(request.text)
+                prepared_text, category = self.llm.prepare_text(request.text)
                 embedding = self.llm.get_embedding(prepared_text)
                 self.vector_db.store(prepared_text, embedding, category)
                 category_name = self.llm.category_classifier.get_category_name(category)
@@ -42,7 +42,7 @@ class ChatAPI:
         async def get_data(request: GetRequest):
             """Get data: embed query -> vector search"""
             try:
-                prepared_query, category = self.llm.prepare_text_with_category(request.query)
+                prepared_query, category = self.llm.prepare_text(request.query)
 
                 # 1. Get query embedding
                 query_embedding = self.llm.get_embedding(prepared_query)

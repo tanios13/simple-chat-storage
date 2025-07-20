@@ -1,9 +1,15 @@
 from typing import Dict, List
-from sentence_transformers import SentenceTransformer
+from src.embeddings.base import BaseEmbeddingModel
 import numpy as np
 
 class CategoryClassifier:
-    def __init__(self, embedding_model: SentenceTransformer):
+    def __init__(self, embedding_model: BaseEmbeddingModel):
+        """
+        Initialize category classifier with an embedding model.
+        
+        Args:
+            embedding_model: Any implementation of BaseEmbeddingModel
+        """
         self.embedding_model = embedding_model
         self.categories = {
             "personal_knowledge": {
@@ -99,30 +105,41 @@ class CategoryClassifier:
     
     def _compute_category_embeddings(self):
         """Pre-compute embeddings for category keywords"""
+        print("Computing category embeddings...")
         self.category_embeddings = {}
         
         for category_id, category_info in self.categories.items():
             # Combine all keywords for this category
             combined_text = " ".join(category_info["keywords"])
             # Get embedding for this category
-            embedding = self.embedding_model.encode(combined_text)
-            self.category_embeddings[category_id] = embedding
+            embedding = self.embedding_model.get_embedding(combined_text)
+            if embedding:  # Only store if embedding was successful
+                self.category_embeddings[category_id] = embedding
+            else:
+                print(f"Warning: Failed to compute embedding for category {category_id}")
+        
+        print(f"✅ Category embeddings computed for {len(self.category_embeddings)} categories")
     
     def classify_text(self, text: str) -> str:
         """
         Classify text into one of the predefined categories using semantic similarity
         """
         # Get embedding for input text
-        text_embedding = self.embedding_model.encode(text.lower())
+        text_embedding = self.embedding_model.get_embedding(text.lower())
+        
+        if not text_embedding:
+            print(f"Warning: Failed to get embedding for text: {text[:50]}...")
+            return "miscellaneous"
         
         # Calculate similarity with each category
         similarities = {}
         for category_id, category_embedding in self.category_embeddings.items():
             # Calculate cosine similarity
-            similarity = np.dot(text_embedding, category_embedding) / (
-                np.linalg.norm(text_embedding) * np.linalg.norm(category_embedding)
-            )
+            similarity = self._cosine_similarity(text_embedding, category_embedding)
             similarities[category_id] = similarity
+        
+        if not similarities:
+            return "miscellaneous"
         
         # Return category with highest similarity
         best_category = max(similarities, key=similarities.get)
@@ -133,6 +150,20 @@ class CategoryClassifier:
         
         return best_category
     
+    def _cosine_similarity(self, vec1: List[float], vec2: List[float]) -> float:
+        """Calculate cosine similarity between two vectors"""
+        try:
+            # Convert to numpy arrays
+            a = np.array(vec1)
+            b = np.array(vec2)
+            
+            # Calculate cosine similarity
+            similarity = np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+            return float(similarity)
+        except Exception as e:
+            print(f"Error calculating cosine similarity: {e}")
+            return 0.0
+    
     def get_category_name(self, category_id: str) -> str:
         """Get human-readable category name"""
         return self.categories.get(category_id, {}).get("name", "Miscellaneous")
@@ -140,3 +171,4 @@ class CategoryClassifier:
     def get_all_categories(self) -> Dict[str, str]:
         """Get all categories as id -> name mapping"""
         return {cat_id: cat_info["name"] for cat_id, cat_info in self.categories.items()}
+    

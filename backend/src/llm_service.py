@@ -1,12 +1,16 @@
 from src.models.huggingface_model import HuggingFaceModel
-from src.models.openai import OpenAIModel
+from src.embeddings.sentence_transformers_embedding import SentenceTransformersEmbedding
+from src.embeddings.openai_embedding import OpenAIEmbedding
+from src.models.openai_model import OpenAIModel
+
 from src.categories import CategoryClassifier
 from typing import List
 
 class LLMService:
     def __init__(self):
         self.model = HuggingFaceModel()
-        self.category_classifier = CategoryClassifier(self.model.embedding_model)
+        self.embedding_model = SentenceTransformersEmbedding()
+        self.category_classifier = CategoryClassifier(self.embedding_model)
 
     
     def prepare_text(self, text: str) -> tuple:
@@ -21,7 +25,7 @@ class LLMService:
         """
         Get text embedding using Hugging Face model.
         """
-        return self.model.get_embedding(text)
+        return self.embedding_model.get_embedding(text)
     
     def format_results(self, query: str, results: List[str]) -> List[str]:
         """

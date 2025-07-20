@@ -87,8 +87,8 @@ def test_classification():
         for text, expected, predicted in errors:
             print(f"  '{text}' → Expected: {expected}, Got: {predicted}")
     elif len(errors) > 5:
-        print(f"\n❌ {len(errors)} errors (showing first 3):")
-        for text, expected, predicted in errors[:3]:
+        print(f"\n❌ {len(errors)} errors (showing first 10):")
+        for text, expected, predicted in errors[:10]:
             print(f"  '{text}' → Expected: {expected}, Got: {predicted}")
     
     return accuracy
