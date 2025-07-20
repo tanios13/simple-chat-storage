@@ -16,7 +16,8 @@ export interface StoreResponse {
 
 export interface GetResponse {
   query: string;
-  message: string;
+  message?: string;
+  results?: string[]; // Add this to handle multiple results
   success?: boolean;
 }
 
