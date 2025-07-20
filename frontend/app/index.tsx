@@ -74,17 +74,34 @@ export default function ChatScreen() {
           const errorMessage: ChatMessage = {
             id: (Date.now() + 1).toString(),
             type: 'system',
-            content: response.message,
+            content: response.message || 'Failed to get data',
             status: 'error',
           };
           setMessages(prev => [...prev, errorMessage]);
         } else {
-          // Parse the response message - it might contain multiple results
+          // Handle the response - convert message to array if it's a string, or use it as is if it's already an array
+          let resultsArray: string[] = [];
+          
+          if (response.message) {
+            // If message is a string, treat it as a single result
+            if (typeof response.message === 'string') {
+              resultsArray = [response.message];
+            } else if (Array.isArray(response.message)) {
+              // If message is already an array, use it directly
+              resultsArray = response.message;
+            }
+          }
+          
+          // If results property exists and is an array, use that instead
+          if (response.results && Array.isArray(response.results)) {
+            resultsArray = response.results;
+          }
+
           const resultMessage: ChatMessage = {
             id: (Date.now() + 1).toString(),
             type: 'result',
-            content: response.message || 'No relevant information found.',
-            results: response.message ? [response.message] : [],
+            content: resultsArray.length > 0 ? `Found ${resultsArray.length} result${resultsArray.length > 1 ? 's' : ''}` : 'No relevant information found.',
+            results: resultsArray,
           };
           setMessages(prev => [...prev, resultMessage]);
         }
@@ -124,7 +141,7 @@ export default function ChatScreen() {
           
           return {
             ...msg,
-            content: `Found ${updatedResults.length} result${updatedResults.length > 1 ? 's' : ''}:`,
+            content: `Found ${updatedResults.length} result${updatedResults.length > 1 ? 's' : ''}`,
             results: updatedResults,
           };
         }
