@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Simple Data Manager",
-    "slug": "simple-data-manager",
+    "name": "Get Store Manage",
+    "slug": "get-store-manage",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -37,6 +37,6 @@
     "experiments": {
       "typedRoutes": true
     },
-    "displayName": "Simple Data Manager"
+    "displayName": "Get Store Manage"
   }
 }

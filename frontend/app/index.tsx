@@ -1,5 +1,472 @@
-import { Redirect } from 'expo-router';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  Platform,
+  Animated,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 
-export default function Index() {
-  return <Redirect href="/(tabs)" />;
+interface ChatMessage {
+  id: string;
+  type: 'user' | 'system' | 'result';
+  content: string;
+  action?: 'GET' | 'STORE';
+  results?: Array<{ id: string; content: string }>;
+  status?: 'success' | 'error';
 }
+
+export default function ChatScreen() {
+  const [prompt, setPrompt] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const hapticFeedback = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
+  const handleAction = async (action: 'GET' | 'STORE') => {
+    if (!prompt.trim()) {
+      Alert.alert('Error', 'Please enter a prompt first');
+      return;
+    }
+
+    hapticFeedback();
+    setIsLoading(true);
+
+    // Add user message
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      type: 'user',
+      content: prompt,
+      action,
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+
+    // Simulate API call delay
+    setTimeout(() => {
+      if (action === 'STORE') {
+        // Simulate store response
+        const success = Math.random() > 0.3; // 70% success rate
+        const systemMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          type: 'system',
+          content: success ? 'Data stored successfully!' : 'Failed to store data. Please try again.',
+          status: success ? 'success' : 'error',
+        };
+        setMessages(prev => [...prev, systemMessage]);
+      } else {
+        // Simulate GET response with multiple results
+        const resultCount = Math.floor(Math.random() * 4) + 1;
+        const results = Array.from({ length: resultCount }, (_, i) => ({
+          id: `result_${Date.now()}_${i}`,
+          content: `Result ${i + 1}: Sample data for "${prompt}"`,
+        }));
+
+        const resultMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          type: 'result',
+          content: `Found ${resultCount} result${resultCount > 1 ? 's' : ''}:`,
+          results,
+        };
+        setMessages(prev => [...prev, resultMessage]);
+      }
+      setIsLoading(false);
+    }, 1500);
+
+    setPrompt('');
+  };
+
+  const handleDelete = (resultId: string, messageId: string) => {
+    hapticFeedback();
+    Alert.alert(
+      'Delete Result',
+      'Are you sure you want to delete this result?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            // Here you would call your delete API
+            console.log('Delete result:', resultId);
+            
+            // Remove the result from the message
+            setMessages(prev =>
+              prev.map(msg =>
+                msg.id === messageId
+                  ? {
+                      ...msg,
+                      results: msg.results?.filter(r => r.id !== resultId),
+                    }
+                  : msg
+              )
+            );
+          },
+        },
+      ]
+    );
+  };
+
+  const openSettings = () => {
+    hapticFeedback();
+    router.push('/settings');
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Chat Assistant</Text>
+        <TouchableOpacity style={styles.settingsButton} onPress={openSettings}>
+          <Ionicons name="settings-outline" size={24} color="#007AFF" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Messages */}
+      <ScrollView style={styles.messagesContainer} showsVerticalScrollIndicator={false}>
+        {messages.length === 0 && (
+          <View style={styles.emptyState}>
+            <Ionicons name="chatbubbles-outline" size={64} color="#C7C7CC" />
+            <Text style={styles.emptyStateText}>Start a conversation</Text>
+            <Text style={styles.emptyStateSubtext}>
+              Enter your prompt and choose GET or STORE
+            </Text>
+          </View>
+        )}
+
+        {messages.map((message) => (
+          <View key={message.id} style={styles.messageWrapper}>
+            {message.type === 'user' && (
+              <View style={styles.userMessage}>
+                <View style={styles.userMessageContent}>
+                  <Text style={styles.userMessageText}>{message.content}</Text>
+                  <View style={styles.actionBadge}>
+                    <Text style={styles.actionBadgeText}>{message.action}</Text>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {message.type === 'system' && (
+              <View style={styles.systemMessage}>
+                <View style={[
+                  styles.systemMessageContent,
+                  message.status === 'success' ? styles.successMessage : styles.errorMessage
+                ]}>
+                  <Ionicons
+                    name={message.status === 'success' ? 'checkmark-circle' : 'alert-circle'}
+                    size={20}
+                    color={message.status === 'success' ? '#34C759' : '#FF3B30'}
+                  />
+                  <Text style={[
+                    styles.systemMessageText,
+                    message.status === 'success' ? styles.successText : styles.errorText
+                  ]}>
+                    {message.content}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {message.type === 'result' && (
+              <View style={styles.systemMessage}>
+                <View style={styles.resultMessage}>
+                  <Text style={styles.resultHeaderText}>{message.content}</Text>
+                  {message.results?.map((result) => (
+                    <View key={result.id} style={styles.resultItem}>
+                      <Text style={styles.resultText}>{result.content}</Text>
+                      <TouchableOpacity
+                        style={styles.deleteButton}
+                        onPress={() => handleDelete(result.id, message.id)}
+                      >
+                        <Ionicons name="trash-outline" size={16} color="#FF3B30" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+          </View>
+        ))}
+
+        {isLoading && (
+          <View style={styles.loadingMessage}>
+            <View style={styles.loadingDots}>
+              <View style={[styles.dot, styles.dot1]} />
+              <View style={[styles.dot, styles.dot2]} />
+              <View style={[styles.dot, styles.dot3]} />
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Input Area */}
+      <View style={styles.inputContainer}>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            style={styles.textInput}
+            placeholder="Enter your prompt..."
+            placeholderTextColor="#8E8E93"
+            value={prompt}
+            onChangeText={setPrompt}
+            multiline
+            maxLength={500}
+          />
+        </View>
+        
+        <View style={styles.actionButtons}>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.getButton]}
+            onPress={() => handleAction('GET')}
+            disabled={isLoading}
+          >
+            <Ionicons name="download-outline" size={20} color="#007AFF" />
+            <Text style={styles.getButtonText}>GET</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={[styles.actionButton, styles.storeButton]}
+            onPress={() => handleAction('STORE')}
+            disabled={isLoading}
+          >
+            <Ionicons name="cloud-upload-outline" size={20} color="white" />
+            <Text style={styles.storeButtonText}>STORE</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F2F2F7',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: 'white',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#C6C6C8',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#000',
+  },
+  settingsButton: {
+    padding: 8,
+  },
+  messagesContainer: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  emptyStateText: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: '#000',
+    marginTop: 16,
+  },
+  emptyStateSubtext: {
+    fontSize: 16,
+    color: '#8E8E93',
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  messageWrapper: {
+    marginVertical: 8,
+  },
+  userMessage: {
+    alignItems: 'flex-end',
+  },
+  userMessageContent: {
+    backgroundColor: '#007AFF',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    maxWidth: '80%',
+    position: 'relative',
+  },
+  userMessageText: {
+    color: 'white',
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  actionBadge: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: '#34C759',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  actionBadgeText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  systemMessage: {
+    alignItems: 'flex-start',
+  },
+  systemMessageContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    maxWidth: '80%',
+    gap: 8,
+  },
+  successMessage: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#34C759',
+  },
+  errorMessage: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF3B30',
+  },
+  systemMessageText: {
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  successText: {
+    color: '#34C759',
+  },
+  errorText: {
+    color: '#FF3B30',
+  },
+  resultMessage: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 16,
+    maxWidth: '90%',
+  },
+  resultHeaderText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 12,
+  },
+  resultItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F2F2F7',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+  },
+  resultText: {
+    flex: 1,
+    fontSize: 15,
+    color: '#000',
+    marginRight: 12,
+  },
+  deleteButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#FFEBEE',
+  },
+  loadingMessage: {
+    alignItems: 'flex-start',
+    marginVertical: 8,
+  },
+  loadingDots: {
+    flexDirection: 'row',
+    backgroundColor: 'white',
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    gap: 4,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#C7C7CC',
+  },
+  dot1: {
+    opacity: 0.4,
+  },
+  dot2: {
+    opacity: 0.7,
+  },
+  dot3: {
+    opacity: 1,
+  },
+  inputContainer: {
+    backgroundColor: 'white',
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    borderTopWidth: 0.5,
+    borderTopColor: '#C6C6C8',
+  },
+  inputWrapper: {
+    backgroundColor: '#F2F2F7',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 12,
+    minHeight: 44,
+  },
+  textInput: {
+    fontSize: 16,
+    color: '#000',
+    maxHeight: 100,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  actionButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 12,
+    gap: 8,
+  },
+  getButton: {
+    backgroundColor: '#E3F2FD',
+    borderWidth: 1,
+    borderColor: '#007AFF',
+  },
+  storeButton: {
+    backgroundColor: '#007AFF',
+  },
+  getButtonText: {
+    color: '#007AFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  storeButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});
