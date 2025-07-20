@@ -4,7 +4,7 @@ from typing import List
 
 class LLMService:
     def __init__(self):
-        self.model = OpenAIModel()
+        self.model = HuggingFaceModel()
     
     def prepare_text(self, text: str) -> str:
         """
@@ -33,9 +33,10 @@ class LLMService:
         Always return a single and descriptive line for storage.
         """
 
-        enhanced = self.model.generate(system_prompt, text, max_length=100)
+        #enhanced = self.model.generate(system_prompt, text, max_length=100)
 
-        return enhanced if enhanced else text
+        #return enhanced if enhanced else text
+        return text
         
     def get_embedding(self, text: str) -> List[float]:
         """
@@ -43,12 +44,14 @@ class LLMService:
         """
         return self.model.get_embedding(text)
     
-    def format_results(self, query: str, results: List[str]) -> str:
+    def format_results(self, query: str, results: List[str]) -> List[str]:
         """
         Format results using Hugging Face model.
         """
         if not results:
             return "No relevant information found."
+        
+        return results
         
         # Combine results
         all_results = "\n".join(results)
