@@ -1,0 +1,984 @@
+{
+  "standard_scenarios": [
+    {
+      "name": "Favorite Restaurant",
+      "target": "My favorite restaurant is The Blue Whale on 5th Street",
+      "query": "What is my favorite restaurant?",
+      "distractors": [
+        "I went to McDonald's yesterday",
+        "Pizza place was closed",
+        "The coffee shop has good wifi",
+        "Restaurant reservation for Tuesday",
+        "Food delivery was late",
+        "Grocery shopping list",
+        "Cooking dinner tonight",
+        "Italian food is delicious",
+        "Lunch meeting at cafe",
+        "Birthday dinner plans"
+      ]
+    },
+    {
+      "name": "WiFi Password",
+      "target": "WiFi password is SecureNet2024 for the main network",
+      "query": "What is the WiFi password?",
+      "distractors": [
+        "Router needs to be reset",
+        "Internet speed is slow today",
+        "Network settings were updated",
+        "Bluetooth connection failed again",
+        "Phone charger is in bedroom",
+        "Computer backup completed successfully",
+        "Software update available for laptop",
+        "Email password was changed yesterday",
+        "Security camera went offline",
+        "Smart TV not connecting to internet"
+      ]
+    },
+    {
+      "name": "Birthday Information",
+      "target": "John's birthday is March 15th, he likes jazz music and red wine",
+      "query": "When is John's birthday?",
+      "distractors": [
+        "Sarah's anniversary is in June",
+        "Mom's birthday gift ideas needed",
+        "Wedding invitation received today",
+        "Concert tickets purchased online",
+        "Music festival this weekend",
+        "Party planning checklist ready",
+        "Graduation ceremony next month",
+        "Holiday vacation plans discussed",
+        "Work meeting scheduled for Friday",
+        "Doctor appointment booked"
+      ]
+    },
+    {
+      "name": "Insurance Policy",
+      "target": "Car insurance policy number is ABC123456 with State Farm",
+      "query": "What is my car insurance policy number?",
+      "distractors": [
+        "Health insurance claim was submitted",
+        "Home insurance renewal is due",
+        "Car maintenance schedule updated",
+        "Vehicle registration expires soon",
+        "Parking permit was obtained",
+        "Gas station receipt from yesterday",
+        "Traffic ticket was paid online",
+        "Auto repair estimate received",
+        "Taxi ride receipt saved",
+        "Bus pass purchased this morning"
+      ]
+    },
+    {
+      "name": "Client Meeting",
+      "target": "Meeting with client tomorrow at 2pm in conference room B about project proposal",
+      "query": "When is my client meeting?",
+      "distractors": [
+        "Team standup happens at 9am daily",
+        "Lunch break scheduled at noon",
+        "Doctor appointment next week",
+        "Gym session planned after work",
+        "Coffee with friend on Saturday",
+        "Presentation preparation is needed",
+        "Email response is pending",
+        "Project deadline is Friday",
+        "Training session available online",
+        "Conference call was rescheduled"
+      ]
+    },
+    {
+      "name": "Doctor Phone Number",
+      "target": "Dr. Smith's office phone number is 555-MEDICAL (555-633-4225)",
+      "query": "What is Dr. Smith's phone number?",
+      "distractors": [
+        "Dentist appointment scheduled for next week",
+        "Pharmacy closes at 9pm tonight",
+        "Medical insurance card is in wallet",
+        "Hospital visiting hours are 2-8pm",
+        "Prescription needs to be refilled",
+        "Blood test results came back normal",
+        "Physical therapy session tomorrow",
+        "Eye exam scheduled for next month",
+        "Emergency contact information updated",
+        "Health checkup reminder received"
+      ]
+    },
+    {
+      "name": "Laptop Serial Number",
+      "target": "Laptop serial number is SN789XYZ456 and warranty expires December 2025",
+      "query": "What is my laptop serial number?",
+      "distractors": [
+        "Monitor brightness needs adjustment",
+        "Keyboard replacement ordered online",
+        "Software license expires next year",
+        "External hard drive is 2TB capacity",
+        "Mouse batteries need replacement",
+        "Printer ink cartridge is low",
+        "Webcam driver was updated",
+        "Speakers have audio issues",
+        "Charger cable is fraying",
+        "Antivirus subscription renewed"
+      ]
+    },
+    {
+      "name": "Flight Details",
+      "target": "Flight to Tokyo is on December 15th, departure 8:30am, gate A12, seat 23F",
+      "query": "When is my flight to Tokyo?",
+      "distractors": [
+        "Hotel booking confirmation received",
+        "Passport expires in two years",
+        "Travel insurance was purchased",
+        "Rental car reservation made",
+        "Currency exchange rates checked",
+        "Weather forecast looks good",
+        "Luggage weight limit is 50lbs",
+        "Airport parking booked in advance",
+        "Travel adapter packed in suitcase",
+        "Vacation photos uploaded to cloud"
+      ]
+    },
+    {
+      "name": "Cookie Recipe",
+      "target": "Grandma's chocolate chip cookie recipe: 2 cups flour, 1 cup butter, 3/4 cup brown sugar, bake 350°F for 12 minutes",
+      "query": "What is grandma's cookie recipe?",
+      "distractors": [
+        "Grocery store has sale on milk",
+        "Kitchen timer is broken",
+        "Oven needs cleaning this weekend",
+        "Baking sheets are in bottom cabinet",
+        "Vanilla extract bottle is almost empty",
+        "Cookie jar needs refilling",
+        "Measuring cups are in dishwasher",
+        "Recipe book is on kitchen counter",
+        "Chocolate chips on shopping list",
+        "Mixer attachments need washing"
+      ]
+    },
+    {
+      "name": "Medical Information",
+      "target": "Blood type is O negative, allergic to penicillin and shellfish",
+      "query": "What is my blood type and allergies?",
+      "distractors": [
+        "Annual physical exam scheduled",
+        "Vitamin D levels were low",
+        "Exercise routine needs updating",
+        "Sleep quality has improved",
+        "Blood pressure medication taken daily",
+        "Flu shot received last month",
+        "Diet changes showing results",
+        "Stress levels have decreased",
+        "Heart rate monitor purchased",
+        "Medical history form completed"
+      ]
+    },
+    {
+      "name": "Pet Vet Appointment",
+      "target": "Buddy's vet appointment is Thursday at 3pm with Dr. Anderson for vaccinations",
+      "query": "When is Buddy's vet appointment?",
+      "distractors": [
+        "Dog grooming scheduled for Saturday",
+        "Pet food delivery arrives Tuesday",
+        "Cat litter needs changing today",
+        "Fish tank filter replacement due",
+        "Bird cage cleaning this weekend",
+        "Pet insurance renewal next month",
+        "Dog walker coming at noon",
+        "Flea treatment applied yesterday",
+        "Pet pharmacy prescription ready",
+        "Animal hospital emergency number saved"
+      ]
+    },
+    {
+      "name": "Bank Account Info",
+      "target": "Checking account number is 987654321 at Wells Fargo, routing 123456789",
+      "query": "What is my checking account number?",
+      "distractors": [
+        "Savings account balance is low",
+        "Credit card payment due tomorrow",
+        "Investment account performing well",
+        "Mortgage payment was processed",
+        "ATM withdrawal receipt saved",
+        "Mobile banking app updated",
+        "Direct deposit confirmation received",
+        "Wire transfer fee charged",
+        "Overdraft protection enabled",
+        "Bank statement downloaded"
+      ]
+    },
+    {
+      "name": "Gym Membership",
+      "target": "Gym membership number is GYM789123 at FitLife, expires June 2025",
+      "query": "What is my gym membership number?",
+      "distractors": [
+        "Yoga class schedule changed",
+        "Personal trainer session booked",
+        "Swimming pool hours updated",
+        "Fitness assessment completed",
+        "Locker rental fee paid",
+        "Exercise equipment reservation made",
+        "Group class registration open",
+        "Workout plan needs updating",
+        "Fitness tracker synced",
+        "Health club newsletter received"
+      ]
+    },
+    {
+      "name": "Subscription Services",
+      "target": "Netflix subscription renews 15th each month, premium plan $17.99, shared account",
+      "query": "When does my Netflix subscription renew?",
+      "distractors": [
+        "Spotify premium trial ending",
+        "Amazon Prime shipping benefits",
+        "YouTube Music playlist created",
+        "Hulu show recommendations sent",
+        "Disney Plus new season available",
+        "HBO Max series finale tonight",
+        "Apple TV Plus documentary watched",
+        "Paramount Plus sports package",
+        "Cable TV contract expiring",
+        "Internet service upgrade offer"
+      ]
+    },
+    {
+      "name": "Library Books",
+      "target": "Library books due back on March 22nd: The Great Gatsby and 1984",
+      "query": "When are my library books due?",
+      "distractors": [
+        "Bookstore gift card expires soon",
+        "Reading club meeting next week",
+        "Author signing event downtown",
+        "Book recommendation from friend",
+        "E-reader battery needs charging",
+        "Audiobook subscription renewed",
+        "Literature class assignment due",
+        "Poetry workshop registration open",
+        "Used bookstore sale this weekend",
+        "Writing contest deadline approaching"
+      ]
+    },
+    {
+      "name": "Pharmacy Prescription",
+      "target": "Prescription refill available at CVS pharmacy, confirmation number RX456789",
+      "query": "Where can I pick up my prescription?",
+      "distractors": [
+        "Doctor appointment rescheduled",
+        "Health insurance card updated",
+        "Medical test results pending",
+        "Dentist cleaning next month",
+        "Eye exam glasses prescription",
+        "Physical therapy sessions remaining",
+        "Medication reminder app installed",
+        "Hospital pre-registration completed",
+        "Urgent care clinic hours",
+        "Medical records transferred"
+      ]
+    },
+    {
+      "name": "Grocery Shopping List",
+      "target": "Shopping list for tonight: milk, bread, eggs, chicken, spinach, and pasta",
+      "query": "What's on my shopping list?",
+      "distractors": [
+        "Farmer's market opens Saturday",
+        "Meal prep containers washed",
+        "Recipe ingredients calculated",
+        "Coupon app savings available",
+        "Store loyalty card points earned",
+        "Organic produce section expanded",
+        "Grocery delivery slot booked",
+        "Food budget tracking updated",
+        "Kitchen pantry organization needed",
+        "Nutrition labels comparison done"
+      ]
+    },
+    {
+      "name": "Car Maintenance",
+      "target": "Oil change due at 75,000 miles, currently at 74,200 miles, use 5W-30 synthetic",
+      "query": "When is my oil change due?",
+      "distractors": [
+        "Tire rotation scheduled next week",
+        "Brake inspection passed",
+        "Car wash appointment made",
+        "Registration renewal notice received",
+        "Insurance premium payment due",
+        "Gas mileage tracking started",
+        "Parking permit application submitted",
+        "Vehicle history report ordered",
+        "Roadside assistance activated",
+        "Mechanic recommendation received"
+      ]
+    },
+    {
+      "name": "Piano Lessons",
+      "target": "Piano lesson every Wednesday at 4pm with Mrs. Chen, working on Chopin pieces",
+      "query": "When is my piano lesson?",
+      "distractors": [
+        "Guitar strings need replacement",
+        "Music theory book purchased",
+        "Concert ticket for symphony",
+        "Sheet music library organized",
+        "Metronome app downloaded",
+        "Practice room reservation confirmed",
+        "Music stand height adjusted",
+        "Recording equipment tested",
+        "Performance venue booking inquiry",
+        "Music teacher recommendation given"
+      ]
+    },
+    {
+      "name": "Home Security Code",
+      "target": "Security system code is 8642, alarm company is ADT, monitoring 24/7",
+      "query": "What is my home security code?",
+      "distractors": [
+        "Smart doorbell footage reviewed",
+        "Garage door opener battery low",
+        "Smoke detector chirping upstairs",
+        "Window locks inspection completed",
+        "Outdoor lighting timer set",
+        "Security camera angle adjusted",
+        "Motion sensor battery replaced",
+        "Emergency contact list updated",
+        "Neighborhood watch meeting scheduled",
+        "Home insurance policy reviewed"
+      ]
+    },
+    {
+      "name": "Work Badge ID",
+      "target": "Employee ID badge number is EMP001234, expires December 2025, IT department contact",
+      "query": "What is my employee badge number?",
+      "distractors": [
+        "Parking pass renewal application",
+        "Office key card replacement ordered",
+        "Building access permissions updated",
+        "Security training completion certificate",
+        "Visitor badge request submitted",
+        "Emergency evacuation procedures reviewed",
+        "Office supply order placed",
+        "Workspace ergonomic assessment scheduled",
+        "Employee handbook acknowledgment signed",
+        "IT equipment checkout form completed"
+      ]
+    },
+    {
+      "name": "Router Configuration",
+      "target": "Router admin password is Admin2024!, IP address 192.168.1.1, model Netgear AC1900",
+      "query": "What is my router admin password?",
+      "distractors": [
+        "Internet speed test results saved",
+        "Ethernet cable length measured",
+        "Modem restart troubleshooting done",
+        "WiFi signal strength mapping",
+        "Network printer setup completed",
+        "Smart home device connectivity checked",
+        "VPN configuration tutorial bookmarked",
+        "Firewall settings review scheduled",
+        "Bandwidth usage monitoring enabled",
+        "Guest network access restricted"
+      ]
+    },
+    {
+      "name": "Dentist Appointment",
+      "target": "Dentist cleaning appointment Tuesday April 8th at 10am with Dr. Williams",
+      "query": "When is my dentist appointment?",
+      "distractors": [
+        "Orthodontist consultation next month",
+        "Dental insurance claim submitted",
+        "Electric toothbrush replacement ordered",
+        "Mouthwash prescription filled",
+        "Teeth whitening treatment considered",
+        "Dental X-rays scheduled separately",
+        "Oral surgery referral received",
+        "Dental hygiene workshop attended",
+        "Fluoride treatment recommendation noted",
+        "Dental emergency contact saved"
+      ]
+    },
+    {
+      "name": "Mortgage Information",
+      "target": "Mortgage account number is MTG567890 with Chase Bank, monthly payment $2,400",
+      "query": "What is my mortgage account number?",
+      "distractors": [
+        "Property tax assessment received",
+        "Home insurance policy renewal",
+        "HOA dues payment processed",
+        "Property value estimate updated",
+        "Refinancing options researched",
+        "Escrow account analysis completed",
+        "Home warranty coverage reviewed",
+        "Property maintenance schedule created",
+        "Real estate market report read",
+        "Home equity loan inquiry made"
+      ]
+    },
+    {
+      "name": "Tax Preparation",
+      "target": "Tax preparer appointment March 25th at 2pm with H&R Block, bring W-2 and 1099 forms",
+      "query": "When is my tax appointment?",
+      "distractors": [
+        "Investment account statements organized",
+        "Charitable donation receipts gathered",
+        "Business expense tracking updated",
+        "Retirement account contribution calculated",
+        "Tax software subscription renewed",
+        "Previous year tax return located",
+        "Tax refund direct deposit confirmed",
+        "Quarterly estimated payment scheduled",
+        "Tax document storage organized",
+        "Accountant recommendation received"
+      ]
+    },
+    {
+      "name": "Language Class",
+      "target": "Spanish class every Monday and Thursday 7pm at community college, room 215",
+      "query": "When is my Spanish class?",
+      "distractors": [
+        "French vocabulary app downloaded",
+        "Language exchange partner found",
+        "Cultural immersion trip planned",
+        "Translation app comparison done",
+        "Foreign language film festival tickets",
+        "International pen pal correspondence",
+        "Language learning podcast subscribed",
+        "Grammar workbook exercises completed",
+        "Pronunciation practice session recorded",
+        "Bilingual dictionary purchased"
+      ]
+    },
+    {
+      "name": "Credit Card Info",
+      "target": "Visa credit card ending in 5678, limit $15,000, payment due 20th each month",
+      "query": "What are my credit card details?",
+      "distractors": [
+        "Debit card PIN changed recently",
+        "Credit score monitoring activated",
+        "Fraud protection alert received",
+        "Cashback rewards balance checked",
+        "Credit utilization ratio calculated",
+        "Payment autopay setup confirmed",
+        "Credit limit increase approved",
+        "Annual fee waiver requested",
+        "Purchase protection claim filed",
+        "Credit report review scheduled"
+      ]
+    },
+    {
+      "name": "Exercise Schedule",
+      "target": "Workout schedule: Monday/Wednesday/Friday cardio 6am, Tuesday/Thursday strength training 7pm",
+      "query": "What is my exercise schedule?",
+      "distractors": [
+        "Nutrition plan macro tracking",
+        "Fitness goal progress measurement",
+        "Exercise equipment warranty registration",
+        "Personal trainer session evaluation",
+        "Workout playlist music updated",
+        "Recovery supplement order placed",
+        "Fitness class membership suspended",
+        "Exercise form video tutorial saved",
+        "Athletic shoe replacement needed",
+        "Fitness tracker data synchronization"
+      ]
+    },
+    {
+      "name": "Utility Bills",
+      "target": "Electric bill due 15th $185, gas bill due 20th $95, water bill due 25th $65",
+      "query": "When are my utility bills due?",
+      "distractors": [
+        "Internet service provider bill pending",
+        "Cable TV package upgrade offer",
+        "Trash collection schedule changed",
+        "Solar panel installation quote",
+        "Energy efficiency audit scheduled",
+        "Utility budget billing enrollment",
+        "Power outage notification system",
+        "Water conservation tips implemented",
+        "Smart thermostat installation planned",
+        "Utility company loyalty program joined"
+      ]
+    },
+    {
+      "name": "Medication Schedule",
+      "target": "Take blood pressure medication twice daily: 8am and 8pm, 10mg tablets",
+      "query": "When do I take my blood pressure medication?",
+      "distractors": [
+        "Vitamin D supplement bottle empty",
+        "Allergy medication seasonal timing",
+        "Pain relief prescription refilled",
+        "Medication interaction checker used",
+        "Pharmacy consultation appointment made",
+        "Medicine cabinet organization completed",
+        "Drug disposal event information saved",
+        "Medication reminder app configured",
+        "Side effects monitoring log started",
+        "Insurance formulary coverage verified"
+      ]
+    },
+    {
+      "name": "Streaming Passwords",
+      "target": "Hulu password is Stream2024! shared with family, premium plan no ads",
+      "query": "What is my Hulu password?",
+      "distractors": [
+        "Disney Plus account linked successfully",
+        "Netflix viewing history cleared",
+        "Amazon Prime video watchlist updated",
+        "HBO Max subscription canceled",
+        "Apple TV Plus free trial activated",
+        "Paramount Plus sports package added",
+        "YouTube Premium ad-free enabled",
+        "Crunchyroll anime watchlist organized",
+        "Peacock comedy shows recommended",
+        "Discovery Plus nature documentaries saved"
+      ]
+    },
+    {
+      "name": "Investment Portfolio",
+      "target": "Fidelity investment account 401k contribution 15% salary, target date fund 2055",
+      "query": "What is my 401k contribution rate?",
+      "distractors": [
+        "Roth IRA annual limit reached",
+        "Stock market portfolio rebalanced",
+        "Dividend reinvestment plan enabled",
+        "Investment advisor meeting scheduled",
+        "Financial planning software purchased",
+        "Retirement calculator results saved",
+        "Emergency fund goal achievement",
+        "Investment education course completed",
+        "Market volatility risk assessment",
+        "Asset allocation strategy reviewed"
+      ]
+    },
+    {
+      "name": "Travel Itinerary",
+      "target": "Europe trip June 10-25: Paris 3 days, Rome 4 days, Barcelona 3 days, Amsterdam 5 days",
+      "query": "What is my Europe travel itinerary?",
+      "distractors": [
+        "Passport renewal application submitted",
+        "Travel insurance policy purchased",
+        "Currency exchange rates monitored",
+        "International phone plan activated",
+        "Luggage weight restrictions checked",
+        "Travel adapter compatibility verified",
+        "Hotel booking confirmations organized",
+        "Local transportation passes researched",
+        "Tourist attraction tickets pre-ordered",
+        "Emergency contact information updated"
+      ]
+    },
+    {
+      "name": "Professional Certification",
+      "target": "PMP certification exam scheduled July 15th 9am, testing center downtown, confirmation PM789123",
+      "query": "When is my PMP certification exam?",
+      "distractors": [
+        "Professional development course enrollment",
+        "Industry conference registration completed",
+        "Networking event RSVP confirmed",
+        "Career coaching session scheduled",
+        "Resume update with new skills",
+        "LinkedIn profile optimization done",
+        "Professional headshot appointment made",
+        "Continuing education credits tracked",
+        "Industry certification maintenance due",
+        "Professional membership renewal notice"
+      ]
+    },
+    {
+      "name": "Home Renovation",
+      "target": "Kitchen renovation starts Monday August 5th, contractor ABC Builders, project duration 3 weeks",
+      "query": "When does my kitchen renovation start?",
+      "distractors": [
+        "Bathroom fixture selection completed",
+        "Flooring material samples ordered",
+        "Electrical work permit obtained",
+        "Plumbing inspection scheduled",
+        "Paint color consultation arranged",
+        "Appliance delivery coordination needed",
+        "Temporary kitchen setup planned",
+        "Construction noise neighbor notification",
+        "Building permit application submitted",
+        "Interior design consultation booked"
+      ]
+    },
+    {
+      "name": "Child School Info",
+      "target": "Emma's school Lincoln Elementary, teacher Mrs. Rodriguez 3rd grade, pickup 3:15pm daily",
+      "query": "What is Emma's school pickup time?",
+      "distractors": [
+        "Parent-teacher conference scheduled",
+        "School supply list for next year",
+        "Field trip permission slip signed",
+        "After-school program enrollment open",
+        "School lunch account balance low",
+        "Student emergency contact updated",
+        "Academic progress report received",
+        "School calendar events marked",
+        "Volunteer opportunity signup available",
+        "School fundraiser participation confirmed"
+      ]
+    },
+    {
+      "name": "Wedding Anniversary",
+      "target": "Wedding anniversary September 12th, married 8 years, dinner reservation at The Ritz 7pm",
+      "query": "When is my wedding anniversary?",
+      "distractors": [
+        "Valentine's Day gift ideas brainstormed",
+        "Birthday party planning in progress",
+        "Holiday vacation dates selected",
+        "Date night babysitter arranged",
+        "Couple's therapy session beneficial",
+        "Marriage certificate location noted",
+        "Anniversary gift shopping completed",
+        "Romantic getaway weekend planned",
+        "Wedding photo album organized",
+        "Renewal ceremony consideration discussed"
+      ]
+    },
+    {
+      "name": "Social Security Number",
+      "target": "Social Security Number is 123-45-6789, card stored in safe deposit box",
+      "query": "What is my Social Security Number?",
+      "distractors": [
+        "Driver's license renewal reminder set",
+        "Passport application documentation gathered",
+        "Birth certificate copy requested",
+        "Identity theft protection service activated",
+        "Background check authorization signed",
+        "Credit freeze security implemented",
+        "Government benefits application started",
+        "Tax ID number verification completed",
+        "Employment authorization verified",
+        "Immigration document status checked"
+      ]
+    },
+    {
+      "name": "Book Club Meeting",
+      "target": "Book club meets first Tuesday each month 7pm at Sarah's house, current book Pride and Prejudice",
+      "query": "When is the book club meeting?",
+      "distractors": [
+        "Library book discussion group joined",
+        "Author reading event downtown",
+        "Literary magazine subscription renewed",
+        "Reading challenge goal progress tracked",
+        "Bookstore staff recommendations received",
+        "Online book review blog started",
+        "Classic literature course audit",
+        "Book recommendation algorithm customized",
+        "Reading comprehension workshop attended",
+        "Digital library membership activated"
+      ]
+    },
+    {
+      "name": "Emergency Contacts",
+      "target": "Emergency contact: Mom Sarah 555-FAMILY, work contact: supervisor Janet 555-OFFICE",
+      "query": "Who are my emergency contacts?",
+      "distractors": [
+        "Medical alert bracelet information updated",
+        "ICE contacts programmed in phone",
+        "Emergency preparedness kit assembled",
+        "First aid certification renewal due",
+        "Emergency evacuation plan reviewed",
+        "Safety whistle attached to keychain",
+        "Emergency flashlight batteries checked",
+        "Crisis hotline numbers memorized",
+        "Emergency fund account established",
+        "Disaster communication plan created"
+      ]
+    }
+  ],
+  "challenging_scenarios": [
+    {
+      "name": "Multiple Passwords",
+      "target": "Work laptop password is WorkSecure2024",
+      "query": "What is my work laptop password?",
+      "distractors": [
+        "Personal laptop password is HomeSecure2024",
+        "Email password was changed yesterday",
+        "Bank account password is strong",
+        "Social media password updated",
+        "Gaming account password reset",
+        "Cloud storage password saved",
+        "VPN password is complex",
+        "Database password documented",
+        "Server password rotation due",
+        "Network password shared"
+      ]
+    },
+    {
+      "name": "Doctor Appointments",
+      "target": "Dr. Smith appointment on Tuesday at 2pm for annual checkup",
+      "query": "When is my appointment with Dr. Smith?",
+      "distractors": [
+        "Dr. Johnson appointment next week",
+        "Dr. Williams consultation scheduled",
+        "Dr. Brown referral received",
+        "Dr. Davis prescription ready",
+        "Dr. Wilson test results",
+        "Dr. Miller surgery scheduled",
+        "Dr. Taylor physical therapy",
+        "Dr. Anderson follow-up needed",
+        "Dr. Thompson X-ray appointment",
+        "Dr. Garcia dental cleaning"
+      ]
+    },
+    {
+      "name": "Conference Calls",
+      "target": "Marketing team call Monday at 10am to discuss Q4 campaign strategy",
+      "query": "When is the marketing team call?",
+      "distractors": [
+        "Sales team call Tuesday at 11am",
+        "Engineering team call Wednesday at 9am",
+        "Management team call Thursday at 3pm",
+        "HR team call Friday at 2pm",
+        "Client team call Monday at 1pm",
+        "Product team call Tuesday at 4pm",
+        "Finance team call Wednesday at 10am",
+        "Legal team call Thursday at 11am",
+        "Operations team call Friday at 9am",
+        "Strategy team call Monday at 3pm"
+      ]
+    },
+    {
+      "name": "Lausanne Trip Items",
+      "target": "I need to bring a laptop, charger, and notebook to Lausanne for the conference",
+      "query": "What do I need to bring to Lausanne?",
+      "distractors": [
+        "I need to bring a laptop, mouse, and cables to Geneva for the meeting",
+        "I need to bring a tablet, charger, and notes to Zurich for the presentation",
+        "I need to bring a computer, adapter, and documents to Bern for the workshop",
+        "I need to bring my laptop, power cord, and files to Basel for the seminar",
+        "I need to bring the notebook, pen, and laptop bag to Lucerne for training",
+        "I should pack a laptop, USB cable, and notepad for the Montreux conference",
+        "Don't forget laptop, phone charger, and journal for the Vevey business trip",
+        "Remember to bring computer, charging cable, and portfolio to Neuchâtel",
+        "Pack the laptop, external battery, and writing pad for Fribourg meeting",
+        "Need laptop, power adapter, and documentation for the St. Gallen event",
+        "Bring laptop charger and notebook paper to Lausanne tomorrow",
+        "Laptop bag with charger needed for Lausanne university visit",
+        "Lausanne hotel confirmation, laptop, and travel charger required",
+        "For Lausanne: bring presentation laptop, backup charger, meeting notes",
+        "Lausanne trip checklist: laptop computer, charging cable, notepad"
+      ]
+    },
+    {
+      "name": "Similar Account Numbers",
+      "target": "Savings account number at Chase Bank is 1234567890",
+      "query": "What is my Chase savings account number?",
+      "distractors": [
+        "Checking account number at Chase Bank is 1234567891",
+        "Business account number at Chase Bank is 1234567892",
+        "Investment account number at Chase Bank is 1234567893",
+        "Credit card account number at Chase Bank is 1234567894",
+        "Savings account number at Wells Fargo is 1234567895",
+        "Checking account number at Bank of America is 1234567896",
+        "Money market account number at Chase Bank is 1234567897",
+        "Certificate deposit account at Chase Bank is 1234567898",
+        "Student loan account number at Chase Bank is 1234567899",
+        "Mortgage account number at Chase Bank is 1234567800"
+      ]
+    },
+    {
+      "name": "Multiple Meeting Rooms",
+      "target": "Weekly standup meeting Monday 9am in Conference Room A with development team",
+      "query": "Where is the Monday standup meeting?",
+      "distractors": [
+        "Weekly standup meeting Tuesday 9am in Conference Room B with QA team",
+        "Weekly standup meeting Wednesday 9am in Conference Room C with design team",
+        "Weekly standup meeting Thursday 9am in Conference Room D with marketing team",
+        "Weekly standup meeting Friday 9am in Conference Room E with sales team",
+        "Daily standup meeting Monday 10am in Conference Room A with product team",
+        "Bi-weekly standup meeting Monday 8am in Conference Room F with leadership team",
+        "Monthly standup meeting Monday 11am in Conference Room A with operations team",
+        "Sprint standup meeting Monday 9:30am in Conference Room G with development team",
+        "Team standup meeting Monday 9am in Conference Room H with support team",
+        "Agile standup meeting Monday 9am in Boardroom with development team"
+      ]
+    },
+    {
+      "name": "Similar Medications",
+      "target": "Take Lisinopril 10mg once daily in the morning for blood pressure",
+      "query": "When do I take my Lisinopril?",
+      "distractors": [
+        "Take Losartan 25mg once daily in the morning for blood pressure",
+        "Take Amlodipine 5mg once daily in the morning for blood pressure",
+        "Take Metoprolol 50mg twice daily morning and evening for blood pressure",
+        "Take Hydrochlorothiazide 25mg once daily in the morning for blood pressure",
+        "Take Lisinopril 5mg once daily in the evening for blood pressure",
+        "Take Enalapril 10mg twice daily morning and evening for blood pressure",
+        "Take Ramipril 10mg once daily in the morning for blood pressure",
+        "Take Quinapril 20mg once daily in the morning for blood pressure",
+        "Take Fosinopril 10mg once daily in the morning for blood pressure",
+        "Take Captopril 25mg three times daily with meals for blood pressure"
+      ]
+    },
+    {
+      "name": "Multiple John Contacts",
+      "target": "John Smith from work: phone 555-WORK (555-9675), email john.smith@company.com",
+      "query": "What is John Smith's work phone number?",
+      "distractors": [
+        "John Johnson from gym: phone 555-LIFT (555-5438), email john.j@fitness.com",
+        "John Williams from school: phone 555-TEACH (555-8322), email j.williams@school.edu",
+        "John Brown from neighborhood: phone 555-HOME (555-4663), email johnb@email.com",
+        "John Davis from church: phone 555-PRAY (555-7729), email john.davis@church.org",
+        "John Miller from soccer: phone 555-KICK (555-5425), email miller.john@sports.net",
+        "John Wilson from book club: phone 555-READ (555-7323), email johnw@books.com",
+        "John Moore from volunteer: phone 555-HELP (555-4357), email j.moore@charity.org",
+        "John Taylor from music: phone 555-SONG (555-7664), email john.taylor@music.com",
+        "John Anderson from medical: phone 555-HEAL (555-4325), email anderson@clinic.com",
+        "John Thompson from legal: phone 555-LAW1 (555-5291), email jthompson@law.firm",
+        "John Smith from dentist: phone 555-TOOTH (555-8668), email drsmith@dental.com",
+        "John Smith from insurance: phone 555-SAFE (555-7233), email j.smith@insurance.net",
+        "John Smith from bank: phone 555-MONEY (555-6663), email johnsmith@bank.com",
+        "John Smith from repair: phone 555-FIX1 (555-3491), email john@repairs.local"
+      ]
+    },
+    {
+      "name": "Apartment Numbers",
+      "target": "Pizza delivery to apartment 4B, building entrance code 8529, tip $5",
+      "query": "What apartment should pizza be delivered to?",
+      "distractors": [
+        "Grocery delivery to apartment 4A, building entrance code 8529, tip $3",
+        "Package delivery to apartment 4C, building entrance code 8529, signature required",
+        "Food delivery to apartment 5B, building entrance code 8529, tip $4",
+        "Mail delivery to apartment 3B, building entrance code 8529, no tip needed",
+        "Flower delivery to apartment 4D, building entrance code 8529, tip $2",
+        "Furniture delivery to apartment 4B, building entrance code 7528, tip $10",
+        "Pharmacy delivery to apartment 2B, building entrance code 8529, tip $3",
+        "Laundry pickup from apartment 4E, building entrance code 8529, no tip",
+        "Repair service to apartment 4B, different building, code 9528, no tip",
+        "Catering delivery to apartment 6B, building entrance code 8529, tip $8"
+      ]
+    },
+    {
+      "name": "Flight Confirmation Codes",
+      "target": "Flight to London confirmation code ABC123, seat 12A, gate B15, departs 8:30am",
+      "query": "What is my London flight confirmation code?",
+      "distractors": [
+        "Flight to Paris confirmation code ABC124, seat 12B, gate B16, departs 9:30am",
+        "Flight to Rome confirmation code ABC125, seat 12C, gate B17, departs 10:30am",
+        "Flight to Madrid confirmation code ABC126, seat 12D, gate B18, departs 11:30am",
+        "Flight to Berlin confirmation code ABC127, seat 12E, gate B19, departs 12:30pm",
+        "Flight to London confirmation code DEF123, seat 15A, gate C15, departs 2:30pm",
+        "Return flight from London code ABC321, seat 18A, gate A22, departs 6:30pm",
+        "Flight to Dublin confirmation code ABC128, seat 12F, gate B20, departs 1:30pm",
+        "Flight to Amsterdam code ABC129, seat 13A, gate B21, departs 3:30pm",
+        "Flight to London confirmation code GHI123, seat 20A, gate D15, departs 7:30am",
+        "Connecting flight London code ABC130, seat 14A, gate B22, departs 4:30pm"
+      ]
+    },
+    {
+      "name": "WiFi Networks",
+      "target": "Home WiFi network 'SmithHome_5G' password is FamilyNet2024!",
+      "query": "What is the password for SmithHome_5G?",
+      "distractors": [
+        "Guest WiFi network 'SmithGuest_2G' password is Visitor2024!",
+        "Office WiFi network 'SmithOffice_5G' password is WorkNet2024!",
+        "Neighbor WiFi network 'JohnsonHome_5G' password is Neighbor2024!",
+        "Basement WiFi network 'SmithBasement_2G' password is LowerNet2024!",
+        "Garage WiFi network 'SmithGarage_5G' password is CarNet2024!",
+        "Upstairs WiFi network 'SmithUpstairs_5G' password is TopNet2024!",
+        "Backup WiFi network 'SmithBackup_2G' password is EmergencyNet2024!",
+        "IoT WiFi network 'SmithIoT_2G' password is DeviceNet2024!",
+        "Kids WiFi network 'SmithKids_5G' password is ChildNet2024!",
+        "Previous WiFi network 'SmithHome_Old' password is OldNet2023!"
+      ]
+    },
+    {
+      "name": "Medical Appointment Times",
+      "target": "Cardiology appointment with Dr. Heart on Wednesday at 2:15pm for stress test",
+      "query": "When is my cardiology appointment?",
+      "distractors": [
+        "Dermatology appointment with Dr. Skin on Wednesday at 2:30pm for mole check",
+        "Neurology appointment with Dr. Brain on Wednesday at 2:00pm for headache follow-up",
+        "Endocrinology appointment with Dr. Hormone on Wednesday at 2:45pm for diabetes check",
+        "Orthopedic appointment with Dr. Bone on Wednesday at 1:45pm for knee pain",
+        "Cardiology appointment with Dr. Heart on Thursday at 2:15pm for echo",
+        "Gastrology appointment with Dr. Stomach on Wednesday at 3:15pm for endoscopy",
+        "Ophthalmology appointment with Dr. Eye on Wednesday at 1:15pm for vision test",
+        "Pulmonology appointment with Dr. Lung on Wednesday at 2:15pm for breathing test",
+        "Rheumatology appointment with Dr. Joint on Wednesday at 4:15pm for arthritis",
+        "Cardiology appointment with Dr. Pulse on Wednesday at 2:15pm for EKG"
+      ]
+    },
+    {
+      "name": "Credit Card PINs",
+      "target": "Chase Visa credit card PIN is 7429, card ending in 5678",
+      "query": "What is my Chase Visa PIN?",
+      "distractors": [
+        "Chase debit card PIN is 7428, card ending in 5679",
+        "Wells Fargo Visa PIN is 7427, card ending in 5677",
+        "Bank of America card PIN is 7426, card ending in 5676",
+        "Chase Mastercard PIN is 7425, card ending in 5675",
+        "Discover card PIN is 7424, card ending in 5674",
+        "Capital One Visa PIN is 7423, card ending in 5673",
+        "Citi Visa card PIN is 7422, card ending in 5672",
+        "Chase business card PIN is 7421, card ending in 5671",
+        "Chase Sapphire PIN is 7420, card ending in 5670",
+        "Old Chase Visa PIN was 7419, card ending in 5669"
+      ]
+    },
+    {
+      "name": "Parking Spot Numbers",
+      "target": "Reserved parking spot number 247 in garage level B2, monthly pass expires March 31st",
+      "query": "What is my parking spot number?",
+      "distractors": [
+        "Visitor parking spot number 248 in garage level B2, daily rate $15",
+        "Reserved parking spot number 246 in garage level B2, monthly pass expires April 30th",
+        "Reserved parking spot number 347 in garage level B3, monthly pass expires March 31st",
+        "Reserved parking spot number 147 in garage level B1, monthly pass expires March 31st",
+        "Guest parking spot number 247 in garage level B1, hourly rate $5",
+        "Reserved parking spot number 247 in garage level A2, monthly pass expires March 31st",
+        "Temporary parking spot number 249 in garage level B2, weekly pass expires Friday",
+        "Reserved parking spot number 245 in garage level B2, monthly pass expires February 28th",
+        "Motorcycle parking spot number 47 in garage level B2, monthly pass expires March 31st",
+        "Handicap parking spot number 247 in garage level G, no expiration"
+      ]
+    },
+    {
+      "name": "Locker Combinations",
+      "target": "Gym locker number 156 combination is 24-18-33, expires with membership June 2025",
+      "query": "What is my gym locker combination?",
+      "distractors": [
+        "School locker number 157 combination is 24-19-33, expires end of semester",
+        "Work locker number 155 combination is 25-18-33, expires with employment",
+        "Club locker number 156 combination is 24-18-34, expires with season pass",
+        "Pool locker number 256 combination is 24-18-33, expires with pool membership",
+        "Gym guest locker 56 combination is 14-18-33, expires end of day",
+        "Gym locker number 156 old combination was 12-25-41, changed last month",
+        "Gym female locker 156 combination is 24-18-32, expires June 2025",
+        "Gym premium locker 156 combination is 34-18-33, expires with premium membership",
+        "Sports locker number 156 combination is 24-28-33, expires with sports season",
+        "Temp gym locker 456 combination is 24-18-33, expires this week"
+      ]
+    },
+    {
+      "name": "Building Access Codes",
+      "target": "Office building main entrance code 4827, valid weekdays 6am-10pm only",
+      "query": "What is the office building entrance code?",
+      "distractors": [
+        "Office building side entrance code 4828, valid 24/7 for emergency access",
+        "Office building garage entrance code 4826, valid for vehicles with permits",
+        "Office building basement code 4825, valid for maintenance staff only",
+        "Office building roof access code 4829, valid for authorized personnel",
+        "Home building main entrance code 4827, valid 24/7 for residents",
+        "Office building old entrance code 3827, changed last security update",
+        "Office building weekend code 4827, valid Saturday-Sunday all day",
+        "Office building visitor code 4817, valid with escort only",
+        "Office building executive code 4837, valid for C-level access",
+        "Office building loading dock code 4827, valid for deliveries 8am-5pm"
+      ]
+    },
+    {
+      "name": "Subscription Renewal Dates",
+      "target": "Adobe Creative Suite subscription renews monthly on the 15th, $52.99 per month",
+      "query": "When does my Adobe subscription renew?",
+      "distractors": [
+        "Microsoft Office subscription renews monthly on the 14th, $12.99 per month",
+        "Spotify Premium subscription renews monthly on the 16th, $9.99 per month",
+        "Netflix Premium subscription renews monthly on the 15th, $17.99 per month",
+        "Adobe Photoshop subscription renews monthly on the 15th, $22.99 per month",
+        "Dropbox Pro subscription renews annually on March 15th, $119.99 per year",
+        "Adobe Creative Suite subscription renews annually on the 15th, $599.99 per year",
+        "Canva Pro subscription renews monthly on the 15th, $14.99 per month",
+        "iCloud storage subscription renews monthly on the 15th, $2.99 per month",
+        "YouTube Premium subscription renews monthly on the 15th, $11.99 per month",
+        "Adobe Acrobat subscription renews monthly on the 15th, $19.99 per month"
+      ]
+    }
+  ]
+}
