@@ -1,76 +1,59 @@
-import time
-import json
+"""Simple LLM Service Tests"""
+from src.services.llm_service import LLMService
 
-def load_test_data(filename="./test/data/typos.json"):
-    """Load typos from JSON file"""
-    with open(filename, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+def test_prepare_text():
+    print("Testing prepare_text...")
+    llm = LLMService()
     
-    # Convert to flat test cases with language info
-    test_cases = []
-    for language in data:
-        for correct_word, typos in data[language].items():
-            for typo in typos:
-                test_cases.append((typo, correct_word, language))
+    tests = [
+        "Meeting with John tomorrow at 2pm",
+        "WiFi password is SecureNet2024", 
+        "Dr. Smith office: 555-633-4225"
+    ]
     
-    return test_cases
+    for text in tests:
+        result = llm.prepare_text(text)
+        print(f"✅ {text} -> {result}")
+        assert text in result, f"Original missing: {text}"
+        assert len(result) > len(text), f"Not enhanced: {text}"
 
-def test_auto_correct(test_cases):
-    """Test SymSpell"""
-    try:
-        import pkg_resources
-        from symspellpy import SymSpell, Verbosity
-        
-        sym_spell = SymSpell(max_dictionary_edit_distance=2)
-        dictionary_path = pkg_resources.resource_filename("symspellpy", "frequency_dictionary_en_82_765.txt")
-        sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
-        
-        correct = 0
-        total = len(test_cases)
-        
-        start_time = time.time()
-        for typo, expected in test_cases:
-            suggestions = sym_spell.lookup(typo, Verbosity.CLOSEST)
-            corrected = suggestions[0].term if suggestions else typo
-            if corrected == expected:
-                correct += 1
-        
-        elapsed = time.time() - start_time
-        accuracy = (correct / total) * 100
-        
-        print(f"SymSpell: {accuracy:.1f}% ({correct}/{total}) - {elapsed:.2f}s")
-        return accuracy
-        
-    except ImportError:
-        print("SymSpell: Not installed")
-        return 0
+def test_format_results():
+    print("\nTesting format_results...")
+    llm = LLMService()
+    
+    # Should find answer
+    results = [{"content": "WiFi password is SecureNet2024", "similarity": 0.95}]
+    answer = llm.format_results("What is the WiFi password?", results)
+    assert "SecureNet2024" in answer, f"Missing password: {answer}"
+    print(f"✅ Found: {answer}")
+    
+    # Should find meeting
+    results = [{"content": "Client meeting tomorrow 2pm conf room B", "similarity": 0.9}]
+    answer = llm.format_results("When is my meeting?", results)
+    assert "tomorrow" in answer and "2pm" in answer, f"Missing details: {answer}"
+    print(f"✅ Found: {answer}")
+    
+    # Should not find
+    results = [{"content": "WiFi password is test", "similarity": 0.2}]
+    answer = llm.format_results("What is my bank account?", results)
+    assert "No relevant information found" in answer, f"Should not find: {answer}"
+    print(f"✅ Not found: {answer}")
+    
+    # Empty results
+    answer = llm.format_results("Anything?", [])
+    assert "No relevant information found" in answer, f"Should be empty: {answer}"
+    print(f"✅ Empty: {answer}")
 
-
-def main():
-    print("Loading test data from typos.json...")
-    try:
-        test_cases = load_test_data()
-        print(f"Loaded {len(test_cases)} test cases\n")
-        
-        print("Testing typo correction libraries:")
-        print("-" * 50)
-        
-        results = {}
-        results['PySpellChecker'] = test_auto_correct(test_cases)
-        
-        print("\n" + "=" * 50)
-        print("SUMMARY:")
-        best_library = max(results, key=results.get)
-        for lib, score in sorted(results.items(), key=lambda x: x[1], reverse=True):
-            if score > 0:
-                marker = " ⭐" if lib == best_library else ""
-                print(f"{lib}: {score:.1f}%{marker}")
-        
-    except FileNotFoundError:
-        print("Error: typos.json file not found!")
-        print("Make sure the JSON file is in the same directory as this script.")
-    except Exception as e:
-        print(f"Error: {e}")
+def test_embeddings():
+    print("\nTesting embeddings...")
+    llm = LLMService()
+    
+    emb = llm.get_embedding("test text")
+    assert isinstance(emb, list) and len(emb) > 0 and isinstance(emb[0], float)
+    print(f"✅ Embedding: {len(emb)} dims")
 
 if __name__ == "__main__":
-    main()
+    test_prepare_text()
+    test_format_results()
+    test_embeddings()
+    print("\n🎉 All tests passed!")

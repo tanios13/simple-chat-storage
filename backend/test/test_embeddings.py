@@ -9,6 +9,9 @@ def load_data():
 
 
 def analyze_scores(scenarios):
+    """
+    Analyze cosine similarity scores for query-target pairs in scenarios.
+    """
     embedding_model = SentenceTransformersEmbedding()
     scores = []
     samples = []
@@ -34,6 +37,9 @@ def analyze_scores(scenarios):
 
 
 def analyze_distractor_scores(scenarios):
+   """
+   Analyze cosine similarity scores for query-distractor pairs in scenarios.
+   """
    embedding_model = SentenceTransformersEmbedding()
    scores = []
    

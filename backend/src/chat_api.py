@@ -9,6 +9,10 @@ class StoreRequest(BaseModel):
 class GetRequest(BaseModel):
     query: str
 
+class ModifyRequest(BaseModel):
+    id: str
+    message: str
+
 class ChatAPI:
     def __init__(self):
         self.app = FastAPI(title="Simple Chat API")
@@ -21,13 +25,13 @@ class ChatAPI:
         async def store_data(request: StoreRequest):
             """Store text: LLM analyze -> embed -> vector DB"""
             try:
+                #prepared_text = self.llm.prepare_text(request.text)
                 embedding = self.llm.get_embedding(request.text)
-                #prepared_text, category = self.llm.prepare_text(request.text)
                 self.vector_db.store(request.text, embedding)
 
                 return {
                     "success": True,
-                    "message": f"Stored: {request.text}",
+                    "message": request.text,
                 }
             
             except Exception as e:
@@ -40,7 +44,7 @@ class ChatAPI:
         async def get_data(request: GetRequest):
             """Get data: embed query -> vector search"""
             try:
-                #prepared_query, category = self.llm.prepare_text(request.query)
+                #prepared_query = self.llm.prepare_text(request.query)
 
                 # 1. Get query embedding
                 query_embedding = self.llm.get_embedding(request.query)
@@ -48,17 +52,44 @@ class ChatAPI:
                 # 2. Search vector DB
                 results = self.vector_db.search(query_embedding)
 
-                # 3. Format results
-                #formatted_results = self.llm.format_results(request.query, results)
+                # 3. Extract just the content strings from the result objects
+                content_list = []
+                if results:
+                    for result in results:
+                        if isinstance(result, dict) and 'content' in result:
+                            content_list.append(result['content'])
+                        elif isinstance(result, str):
+                            content_list.append(result)
                 
+                # 4. Format results using LLM
+                #content_list = self.llm.format_results(request.query, content_list)
+
                 return {
+                    "success": True,
                     "query": request.query,
-                    "message": results if results else ["No relevant information found."],
+                    "message": content_list if content_list else ["No relevant information found."],
                 }
             except Exception as e:
                 return {
                     "success": False,
                     "message": "Couldn't find your answer: " + str(e)
+                }
+            
+        @self.app.post("/modify")
+        async def modify_data(request: ModifyRequest):
+            """Modify stored data by ID"""
+            try:
+                # Use the vector_db modify method
+                self.vector_db.modify(request.message, request.id)
+
+                return {
+                    "success": True,
+                    "message": f"Data with ID {request.id} has been modified.",
+                }
+            except Exception as e:
+                return {
+                    "success": False,
+                    "message": str(e)
                 }
         
         @self.app.get("/")
