@@ -1,5 +1,6 @@
 // Hardcoded JWT token for testing
-const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvdGhlcnVzZXJAZXhhbXBsZS5jb20iLCJ1aWQiOiJjYjM2MWE0Zi02NDljLTQ4NDYtOWQxMC0xMjlhNDAzNzdmZDkiLCJleHAiOjE3NTM1NTc4NzAuODQ2NDIyN30.I4EuxZMbvO3a42pAHfhSb65zfYB9KiTQmMQPcXXB_ho";
+const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjcxMTg2OGFjLTI1YjAtNGY5OC04ZjQ3LWMzNTRlNjhkZjM2NiIsImV4cCI6MTc1MzY0MzExNC4yNjk5ODU3fQ.9mVNxRvShWTRQD8BSZoEuoWv_Oa0D99Ea6aNF0l_qSg";
+
 import React, { useState } from "react";
 import {
   Text,
@@ -69,23 +70,24 @@ export default function Index() {
     hapticFeedback();
     setLoading(true);
     try {
-      // For demo, fetch all notes with an empty query
       const res = await fetch("http://localhost:8000/get", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${TEST_TOKEN}`,
         },
-        body: JSON.stringify({ query: "" }),
+        body: JSON.stringify({ query: prompt }),
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.message)) {
-        // message is now [{id, content}, ...]
-        const fetchedEntries = data.message.map((entry: any) => ({ id: entry.id, content: entry.content }));
+        // API returns a list of strings, not objects with id/content
+        const fetchedEntries = data.message.map((content: string, idx: number) => ({ id: String(idx), content }));
         setEntries(fetchedEntries);
         setCurrentIndex(0);
         if (fetchedEntries.length > 0) {
           setCurrentEntry(fetchedEntries[0]);
+        } else {
+          setCurrentEntry(null);
         }
         setShowResponse(false);
       } else {
@@ -290,7 +292,7 @@ export default function Index() {
               style={styles.textInput}
               value={prompt}
               onChangeText={setPrompt}
-              placeholder="Enter your prompt..."
+              placeholder="Enter your prompt or search query..."
               placeholderTextColor="#999"
               multiline
               maxLength={500}
@@ -298,11 +300,11 @@ export default function Index() {
           </View>
           <View style={styles.buttonContainer}>
             <TouchableOpacity
-              style={[styles.button, styles.getButton]}
+              style={[styles.button, styles.getButton, !prompt.trim() && styles.buttonDisabled]}
               onPress={handleGet}
-              disabled={loading}
+              disabled={loading || !prompt.trim()}
             >
-              <Text style={styles.buttonText}>Get</Text>
+              <Text style={[styles.buttonText, !prompt.trim() && styles.buttonTextDisabled]}>Get</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.button, styles.storeButton, !prompt.trim() && styles.buttonDisabled]}

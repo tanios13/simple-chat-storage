@@ -187,6 +187,8 @@ class API:
             """Get data: embed query -> vector search"""
             try:
                 results = self.vector_db.search(request.query, user.user_id)
+                print(f"Found {len(results)} results for query: {request.query}")
+
                 content_list = []
                 if results:
                     for result in results:
@@ -194,6 +196,8 @@ class API:
                             content_list.append(result['content'])
                         elif isinstance(result, str):
                             content_list.append(result)
+
+                print(f"Found {len(content_list)} results for query: {request.query}")
                 return {
                     "success": True,
                     "query": request.query,

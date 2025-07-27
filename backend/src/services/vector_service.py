@@ -3,12 +3,14 @@ import uuid
 import numpy as np
 
 from typing import List, Dict
-from src.embeddings.sentence_transformers_embedding import SentenceTransformersEmbedding
+from src.embeddings.sentence_transformers import SentenceTransformersEmbedding
+from src.services.llm_service import LLMService
 
 class VectorService:
     def __init__(self):
         self.client = chromadb.PersistentClient(path="./data/chroma_db")
         self.embedding_model = SentenceTransformersEmbedding()
+        self.llm = LLMService()
 
     def _normalize(self, vec: np.ndarray) -> np.ndarray:
         return vec / np.linalg.norm(vec)
@@ -17,6 +19,7 @@ class VectorService:
         """
         Store content and assign a unique document id for later modification
         """
+        #prepared_content = self.llm.prepare_text(content)
         embedding = self.embedding_model.get_embedding(content)
         normalized_embedding = self._normalize(np.array(embedding)).tolist()
         doc_id = str(uuid.uuid4())
@@ -51,7 +54,7 @@ class VectorService:
         if search_results['documents'] and search_results['documents'][0]:
             for i, doc in enumerate(search_results['documents'][0]):
                 distance = search_results['distances'][0][i]
-                similarity = (1 - distance + 1) / 2
+                similarity = (2 - distance) / 2
                 metadata = search_results['metadatas'][0][i]
                 filtered_results.append({
                     "content": doc,

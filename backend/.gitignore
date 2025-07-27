@@ -7,3 +7,5 @@ chroma_db/
 *.egg-info/
 
 data/
+
+.ruff_cache/
