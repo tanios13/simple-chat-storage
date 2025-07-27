@@ -19,8 +19,8 @@ class VectorService:
         """
         Store content and assign a unique document id for later modification
         """
-        #prepared_content = self.llm.prepare_text(content)
-        embedding = self.embedding_model.get_embedding(content)
+        prepared_content = self.llm.prepare_text(content)
+        embedding = self.embedding_model.get_embedding(prepared_content)
         normalized_embedding = self._normalize(np.array(embedding)).tolist()
         doc_id = str(uuid.uuid4())
         collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")

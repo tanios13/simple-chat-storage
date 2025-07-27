@@ -1,5 +1,6 @@
 from src.models.open_router import OpenRouterModel
 from src.models.huggingface import HuggingFaceModel
+from src.models.gguf import GGUFModel
 from src.models.openai import OpenAIModel
 from dotenv import load_dotenv
 
@@ -7,7 +8,7 @@ load_dotenv()
 
 class LLMService:
     def __init__(self):
-        self.text_model = OpenAIModel()
+        self.text_model = GGUFModel()
 
     
     def prepare_text(self, text: str) -> str:
