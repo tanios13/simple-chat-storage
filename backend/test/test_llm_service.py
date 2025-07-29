@@ -30,6 +30,36 @@ def test_prepare_text():
 
 
 
+def test_preprocess_text():
+    print("\nTesting preprocess_text...")
+    llm = LLMService()
+    samples = [
+        "remind me tomorow call mom buy eggs and look up dentist maybe book at 4",
+        "chest workout benchpress 4x10 incline 3x8 cable flys 3x12 finish with pushups",
+        "tuesday meals: breakfast oats coffee lunch chicken rice broccoli dinner salmon sweet potato",
+        "meeting with team at 10am discuss project status and next steps",
+        "shopping list apples bananas bread milk cheese",
+        "plan trip to Paris book hotel and flights check weather",
+        "pay electricity bill by Friday",
+        "read new AI research paper and summarize main points",
+        "doctor appointment next Monday at 3pm",
+        "update resume and send to recruiter",
+        # Table rendering potential
+        "weekly meal plan: mon oats eggs, tue pancakes berries, wed chicken rice, thu pasta salad, fri fish chips, sat pizza, sun roast beef",
+        # Another table rendering potential
+        "workout schedule: mon chest triceps, tue back biceps, wed rest, thu legs shoulders, fri cardio, sat yoga, sun rest"
+    ]
+    for text in samples[-3:]:
+        result = llm.preprocess_text(text)
+        print("\n---\nInput:")
+        print(text)
+        print("\nOutput:")
+        print(result)
+
+
+
 if __name__ == "__main__":
-    test_prepare_text()
+
+    #test_prepare_text()
+    test_preprocess_text()
     print("\n🎉 All tests passed!")

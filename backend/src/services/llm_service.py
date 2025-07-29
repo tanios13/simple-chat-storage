@@ -10,7 +10,79 @@ class LLMService:
     def __init__(self):
         self.text_model = GGUFModel()
 
-    
+
+    def preprocess_text(self, text: str) -> str:
+
+        system_prompt = """
+            Take the user’s input and turn it into clean notes.  
+            Fix typos, correct grammar, and rephrase for clarity — but **do not** add new information.  
+            You can restructure the text using:
+            - Bullet points  
+            - Numbered steps  
+            - Paragraphs or line breaks  
+            - Headings  
+            - Checklists or tables
+
+            Format the output as **Markdown** for better readability.
+
+            ---
+
+            Example 1  
+            User input:  
+            "remind me tomorow call mom buy eggs and look up dentist maybe book at 4"
+
+            Output:  
+            **Reminder:**  
+            - Call mom  
+            - Buy eggs  
+            - Look up dentist  
+            - Maybe book at 4 PM  
+
+            ---
+
+            Example 2  
+            User input:  
+            "chest workout benchpress 4x10 incline 3x8 cable flys 3x12 finish with pushups"
+
+            Output:  
+            **Chest Workout:**  
+
+            | Exercise           | Sets x Reps      |
+            |--------------------|-----------------|
+            | Bench Press        | 4 x 10          |
+            | Incline Bench Press| 3 x 8           |
+            | Cable Flys         | 3 x 12          |
+            | Push-ups           | Until failure   |
+
+            ---
+
+            Example 3  
+            User input:  
+            "tuesday meals: breakfast oats coffee lunch chicken rice broccoli dinner salmon sweet potato"
+
+            Output:  
+            **Tuesday Meals:**
+
+            | Meal      | Items                     |
+            |-----------|---------------------------|
+            | Breakfast | Oats, Coffee              |
+            | Lunch     | Chicken, Rice, Broccoli  |
+            | Dinner    | Salmon, Sweet Potato     |
+
+            ---
+        """
+
+        user_prompt = f"Here is the user input: {text}"
+
+        enhanced_text = self.text_model.generate(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_length=150
+        )
+
+        return enhanced_text.strip()
+
+
     def prepare_text(self, text: str) -> str:
         """
         Prepare text to store it in the vector database
@@ -21,7 +93,7 @@ class LLMService:
 
         Rules:
         1. Repeat the original note exactly.
-        2. Then add only natural questions a user might ask to recall it.
+        2. Then add only natural **questions** a user might ask to recall it.
         3. **Do not** add summaries, paraphrases, or explanations.
         4. **Do not** include phrases like “Here is…” or “Input/Output”.
         5. Keep the total output under 50 words.
