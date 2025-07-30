@@ -18,7 +18,7 @@ import { EntryList } from "../components/EntryList";
 import { PromptInput } from "../components/PromptInput";
 import { EditModal } from "../components/EditModal";
 import { useAuth } from "../contexts/AuthContext";
-import { styles } from "../styles/AppStyles";
+import { styles } from "../styles/MainStyles";
 
 interface Entry {
   id: string;

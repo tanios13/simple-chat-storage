@@ -5,7 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import { styles } from '../styles/AppStyles';
+import { styles } from '../styles/ComponentsStyles';
 
 interface PromptInputProps {
   prompt: string;

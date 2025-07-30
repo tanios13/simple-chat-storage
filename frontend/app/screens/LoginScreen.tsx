@@ -22,7 +22,7 @@ import * as Haptics from 'expo-haptics';
 import { useAuth } from '../contexts/AuthContext';
 import { apiPost } from '../utils/api';
 import { useTheme } from '../contexts/ThemeContext';
-import { styles } from '../styles/AppStyles';
+import { styles } from '../styles/LoginStyles';
 
 interface LoginFormData {
   email: string;

@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { EntryCard } from './EntryCard';
-import { styles } from '../styles/AppStyles';
+import { styles } from '../styles/ComponentsStyles';
 
 interface Entry {
   id: string;

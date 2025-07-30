@@ -6,7 +6,7 @@ import {
   Platform,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { styles } from '../styles/AppStyles';
+import { styles } from '../styles/ComponentsStyles';
 
 interface Entry {
   id: string;
