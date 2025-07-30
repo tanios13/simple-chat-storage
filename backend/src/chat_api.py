@@ -21,7 +21,6 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
 class User(BaseModel):
     email: str
     hashed_password: str
-    name: Optional[str] = None
     provider: str = "local"  # 'local', 'google', 'apple'
     user_id: str
 
@@ -42,7 +41,6 @@ class ModifyRequest(BaseModel):
 class SignupRequest(BaseModel):
     email: str
     password: str
-    name: Optional[str] = None
 
 class API:
     def __init__(self):
@@ -61,7 +59,7 @@ class API:
             import uuid
             user_id = str(uuid.uuid4())
             hashed_password = pwd_context.hash(request.password)
-            users_db[request.email] = User(email=request.email, hashed_password=hashed_password, name=request.name, provider="local", user_id=user_id)
+            users_db[request.email] = User(email=request.email, hashed_password=hashed_password, provider="local", user_id=user_id)
             return {"success": True, "message": "User registered"}
 
         @self.app.post("/login", response_model=Token)
