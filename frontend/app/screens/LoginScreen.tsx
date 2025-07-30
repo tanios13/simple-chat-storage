@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import * as Google from 'expo-auth-session/providers/google';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View,
   Text,
@@ -16,9 +17,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useAuth } from './contexts/AuthContext';
-import { useTheme } from './contexts/ThemeContext';
-import { styles } from './styles/AppStyles';
+import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { styles } from '../styles/AppStyles';
 
 interface LoginFormData {
   email: string;
@@ -29,12 +30,23 @@ WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
   const { login, signup } = useAuth();
+  const { theme } = useTheme();
+  const [formData, setFormData] = useState<LoginFormData>({
+    email: '',
+    password: '',
+  });
+  const [isSignup, setIsSignup] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showForm, setShowForm] = useState<null | 'login' | 'signup'>(null);
+
   const [request, response, promptAsync] = Google.useAuthRequest({
     expoClientId: 'YOUR_EXPO_CLIENT_ID',
     iosClientId: 'YOUR_IOS_CLIENT_ID',
     androidClientId: 'YOUR_ANDROID_CLIENT_ID',
     webClientId: 'YOUR_WEB_CLIENT_ID',
   });
+
   // Handle Google OAuth response
   React.useEffect(() => {
     const handleGoogleAuth = async () => {
@@ -112,14 +124,6 @@ export default function LoginScreen() {
       Alert.alert('Error', 'Could not complete social login.');
     }
   };
-  const { theme } = useTheme();
-  const [formData, setFormData] = useState<LoginFormData>({
-    email: '',
-    password: '',
-  });
-  const [isSignup, setIsSignup] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const hapticFeedback = () => {
     if (Platform.OS === 'ios') {
@@ -168,12 +172,6 @@ export default function LoginScreen() {
     }
   };
 
-  const toggleMode = () => {
-    hapticFeedback();
-    setIsSignup(!isSignup);
-    setFormData({ email: '', password: '' });
-  };
-
   const togglePasswordVisibility = () => {
     hapticFeedback();
     setShowPassword(!showPassword);
@@ -185,8 +183,6 @@ export default function LoginScreen() {
   };
 
   const isFormValid = formData.email.trim() && formData.password.trim() && formData.password.length >= 6;
-
-  const [showForm, setShowForm] = useState<null | 'login' | 'signup'>(null);
 
   return (
     <SafeAreaView style={[styles.loginContainer, { backgroundColor: theme.background }]}> 
