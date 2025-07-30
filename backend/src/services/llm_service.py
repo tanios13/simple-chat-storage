@@ -1,15 +1,15 @@
-from src.models.gguf import GGUFModel
 from dotenv import load_dotenv
 
+from src.models.gguf import GGUFModel
+
 load_dotenv()
+
 
 class LLMService:
     def __init__(self):
         self.text_model = GGUFModel()
 
-
     def preprocess_text(self, text: str) -> str:
-
         system_prompt = """
             Take the user's input and rewrite it into clean, well-formatted notes.
             Fix typos, grammar, and structure only.
@@ -28,25 +28,25 @@ class LLMService:
 
             ---
 
-            Example 1  
-            User input:  
+            Example 1
+            User input:
             "remind me tomorow call mom buy eggs and look up dentist maybe book at 4"
 
-            Output:  
-            **Reminder:**  
-            - Call mom  
-            - Buy eggs  
-            - Look up dentist  
-            - Maybe book at 4 PM  
+            Output:
+            **Reminder:**
+            - Call mom
+            - Buy eggs
+            - Look up dentist
+            - Maybe book at 4 PM
 
             ---
 
-            Example 2  
-            User input:  
+            Example 2
+            User input:
             "chest workout benchpress 4x10 incline 3x8 cable flys 3x12 finish with pushups"
 
-            Output:  
-            **Chest Workout:**  
+            Output:
+            **Chest Workout:**
 
             | Exercise           | Sets x Reps      |
             |--------------------|-----------------|
@@ -57,8 +57,8 @@ class LLMService:
 
             ---
 
-            Example 3  
-            User input:  
+            Example 3
+            User input:
             "link to book flights: https://example.com/flights"
 
             Output:
@@ -70,20 +70,19 @@ class LLMService:
         user_prompt = f"Here is the user input: {text}"
 
         enhanced_text = self.text_model.generate(
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                max_length=len(text) + 100
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            max_length=len(text) + 100,
         )
 
         return enhanced_text.strip()
-
 
     def prepare_text(self, text: str) -> str:
         """
         Prepare text to store it in the vector database
         """
         system_prompt = """
-        You are a memory tagging assistant. A user gives you a short note.  
+        You are a memory tagging assistant. A user gives you a short note.
         Your job is to **attach question labels** that someone might naturally ask to find that note later.
 
         Rules:
@@ -108,27 +107,24 @@ class LLMService:
         """
 
         user_prompt = f"Enhance this text for better searchability: {text}"
-        
+
         try:
             enhanced_text = self.text_model.generate(
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                max_length=150
+                system_prompt=system_prompt, user_prompt=user_prompt, max_length=150
             )
-            
+
             # If enhancement failed or is empty, return original text
             if not enhanced_text or enhanced_text.strip() == "":
                 print(f"Text enhancement failed, using original: {text}")
                 return text.strip()
-            
+
             # Make sure original text is preserved
             if text.strip() not in enhanced_text:
                 enhanced_text = f"{text.strip()}. {enhanced_text}"
-            
+
             print(f"Enhanced: '{text}' -> '{enhanced_text}'")
             return enhanced_text.strip()
-            
+
         except Exception as e:
             print(f"Error enhancing text: {e}")
             return text.strip()
-        

@@ -1,13 +1,14 @@
-import chromadb
 import uuid
+from typing import Dict, List
+
+import chromadb
 import numpy as np
 
-from typing import List, Dict
 from src.embeddings.sentence_transformers import SentenceTransformersEmbedding
 from src.services.llm_service import LLMService
 
-class VectorService:
 
+class VectorService:
     def __init__(self):
         self.client = chromadb.PersistentClient(path="./data/chroma_db")
         self.embedding_model = SentenceTransformersEmbedding()
@@ -15,7 +16,7 @@ class VectorService:
 
     def _normalize(self, vec: np.ndarray) -> np.ndarray:
         return vec / np.linalg.norm(vec)
-    
+
     def store(self, content: str, user_id: str) -> str:
         """
         Store content and assign a unique document id for later modification
@@ -29,14 +30,14 @@ class VectorService:
             embeddings=[normalized_embedding],
             documents=[enhanced_content],
             metadatas=[{"id": doc_id}],
-            ids=[doc_id]
+            ids=[doc_id],
         )
         return doc_id, enhanced_content
 
     def search(self, query: str, user_id: str, limit: int = 3) -> List[Dict]:
         """
         Search
-        """       
+        """
         # Get the embedding for the query
         query_embedding = self.embedding_model.get_embedding(query)
 
@@ -49,24 +50,26 @@ class VectorService:
         search_results = collection.query(
             query_embeddings=[normalized_query_embedding],
             n_results=limit,
-            include=["documents", "distances", "metadatas"]
+            include=["documents", "distances", "metadatas"],
         )
         filtered_results = []
-        if search_results['documents'] and search_results['documents'][0]:
-            for i, doc in enumerate(search_results['documents'][0]):
-                distance = search_results['distances'][0][i]
+        if search_results["documents"] and search_results["documents"][0]:
+            for i, doc in enumerate(search_results["documents"][0]):
+                distance = search_results["distances"][0][i]
                 similarity = (2 - distance) / 2
-                metadata = search_results['metadatas'][0][i]
-                filtered_results.append({
-                    "content": doc,
-                    "similarity": similarity,
-                    "id": metadata.get('id', 'unknown')
-                })
+                metadata = search_results["metadatas"][0][i]
+                filtered_results.append(
+                    {
+                        "content": doc,
+                        "similarity": similarity,
+                        "id": metadata.get("id", "unknown"),
+                    }
+                )
         # Sort by similarity (highest first)
-        filtered_results.sort(key=lambda x: x['similarity'], reverse=True)
+        filtered_results.sort(key=lambda x: x["similarity"], reverse=True)
         # Apply the final limit after filtering
         return filtered_results[:limit]
-    
+
     def modify(self, content: str, user_id: str, doc_id: str) -> bool:
         """
         Modify the content of a stored document by its id for a user
@@ -83,10 +86,10 @@ class VectorService:
             embeddings=[normalized_embedding],
             documents=[content],
             metadatas=[{"id": doc_id}],
-            ids=[doc_id]
+            ids=[doc_id],
         )
         return True
-    
+
     def delete(self, user_id: str, doc_id: str) -> bool:
         """
         Delete a stored document by its id for a user
@@ -113,16 +116,15 @@ class VectorService:
         try:
             # Get all documents in the collection
             results = collection.get(include=["documents", "metadatas"])
-            
+
             documents = []
-            if results['documents'] and results['metadatas']:
-                for i, doc in enumerate(results['documents']):
-                    metadata = results['metadatas'][i]
-                    documents.append({
-                        "id": metadata.get('id', 'unknown'),
-                        "content": doc
-                    })
-            
+            if results["documents"] and results["metadatas"]:
+                for i, doc in enumerate(results["documents"]):
+                    metadata = results["metadatas"][i]
+                    documents.append(
+                        {"id": metadata.get("id", "unknown"), "content": doc}
+                    )
+
             return documents
         except Exception:
             return []
