@@ -14,8 +14,8 @@ class LLMService:
     def preprocess_text(self, text: str) -> str:
 
         system_prompt = """
-            Take the user’s input and turn it into clean notes.  
-            Fix typos, correct grammar, and rephrase for clarity — but **do not** add new information.  
+            Take the user's input and turn it into clean notes.
+            Fix typos, correct grammar, and structure correctly — but do **not** add new information.  
             You can restructure the text using:
             - Bullet points  
             - Numbered steps  
@@ -24,8 +24,8 @@ class LLMService:
             - Tables
             - Checklists
 
-            Format the output as **Markdown** for better readability.
-            Don't add any additional explanations or summaries.
+            Format the output as **Markdown** for better readability. 
+            Use tables as much as possible for structured data.
 
             ---
 

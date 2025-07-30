@@ -1,6 +1,7 @@
 - Add token limit
 - Add delete account
 - fix delete
+- Add mardown renderingin frontend
 - List all data
 
 Features:
