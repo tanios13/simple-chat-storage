@@ -49,7 +49,7 @@ def test_preprocess_text():
         # Another table rendering potential
         "workout schedule: mon chest triceps, tue back biceps, wed rest, thu legs shoulders, fri cardio, sat yoga, sun rest"
     ]
-    for text in samples[-3:]:
+    for text in samples:
         result = llm.preprocess_text(text)
         print("\n---\nInput:")
         print(text)

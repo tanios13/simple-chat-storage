@@ -14,18 +14,20 @@ class LLMService:
     def preprocess_text(self, text: str) -> str:
 
         system_prompt = """
-            Take the user's input and turn it into clean notes.
-            Fix typos, correct grammar, and structure correctly — but do **not** add new information.  
-            You can restructure the text using:
-            - Bullet points  
-            - Numbered steps  
-            - Paragraphs or line breaks  
-            - Headings  
-            - Tables
-            - Checklists
+            Take the user's input and rewrite it into clean, well-formatted notes.
+            Fix typos, grammar, and structure only.
+            Do not add any extra content or assumptions.
 
-            Format the output as **Markdown** for better readability. 
-            Use tables as much as possible for structured data.
+            Format the output as Markdown using:
+            - Bullet points
+            - Numbered steps
+            - Paragraphs / line breaks
+            - Headings
+            - Tables (preferred for structured data)
+            - Checklists (where applicable)
+
+            Return only the formatted result.
+            Again, do not add any extra content or assumptions.
 
             ---
 
@@ -60,16 +62,10 @@ class LLMService:
 
             Example 3  
             User input:  
-            "tuesday meals: breakfast oats coffee lunch chicken rice broccoli dinner salmon sweet potato"
+            "link to book flights: https://example.com/flights"
 
-            Output:  
-            **Tuesday Meals:**
-
-            | Meal      | Items                     |
-            |-----------|---------------------------|
-            | Breakfast | Oats, Coffee              |
-            | Lunch     | Chicken, Rice, Broccoli  |
-            | Dinner    | Salmon, Sweet Potato     |
+            Output:
+            **Flight Booking Link:** https://example.com/flights
 
             ---
         """

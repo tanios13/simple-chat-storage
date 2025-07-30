@@ -2,13 +2,9 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel
 from src.services.vector_service import VectorService
-from typing import Optional
 from passlib.context import CryptContext
 import jwt
 import time
-import requests
-import uuid
-from jwt import PyJWKClient
 
 SECRET_KEY = "your-secret-key"  # Change this in production
 ALGORITHM = "HS256"
@@ -96,84 +92,24 @@ class API:
             except Exception:
                 raise HTTPException(status_code=401, detail="Invalid token")
 
-        @self.app.post("/auth/google", response_model=Token)
-        async def google_auth(token: str):
-            """Authenticate user with Google OAuth token"""
-            google_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={token}"
-            try:
-                resp = requests.get(google_url, timeout=5)
-                if resp.status_code != 200:
-                    raise HTTPException(status_code=401, detail="Invalid Google token")
-                data = resp.json()
-                email = data.get("email")
-                name = data.get("name", "Google User")
-                audience = data.get("aud")
-                issuer = data.get("iss")
-                expected_audience = "YOUR_GOOGLE_CLIENT_ID"
-                expected_issuer = "accounts.google.com"
-                if audience != expected_audience or issuer not in [expected_issuer, "https://accounts.google.com"]:
-                    raise HTTPException(status_code=401, detail="Google token audience/issuer mismatch")
-                if not email:
-                    raise HTTPException(status_code=401, detail="Google token missing email")
-                # Register user if not exists
-                import uuid
-                if email not in users_db:
-                    user_id = str(uuid.uuid4())
-                    users_db[email] = User(email=email, hashed_password="", name=name, provider="google", user_id=user_id)
-                elif users_db[email].provider != "google":
-                    raise HTTPException(status_code=403, detail="Email already registered with a different provider.")
-                payload = {
-                    "sub": email,
-                    "uid": users_db[email].user_id,
-                    "exp": time.time() + 3600
-                }
-                app_token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
-                return {"access_token": app_token, "token_type": "bearer"}
-            except requests.RequestException:
-                raise HTTPException(status_code=503, detail="Google verification service unavailable")
-            except Exception:
-                raise HTTPException(status_code=401, detail="Invalid Google token")
-
-        @self.app.post("/auth/apple", response_model=Token)
-        async def apple_auth(token: str):
-            """Authenticate user with Apple OAuth token"""
-            try:
-                jwk_client = PyJWKClient("https://appleid.apple.com/auth/keys")
-                signing_key = jwk_client.get_signing_key_from_jwt(token)
-                expected_audience = "YOUR_APPLE_CLIENT_ID"
-                data = jwt.decode(token, signing_key.key, algorithms=["RS256"], audience=expected_audience, options={"verify_exp": True})
-                email = data.get("email")
-                name = data.get("name", "Apple User")
-                if not email:
-                    raise HTTPException(status_code=401, detail="Apple token missing email")
-                import uuid
-                if email not in users_db:
-                    user_id = str(uuid.uuid4())
-                    users_db[email] = User(email=email, hashed_password="", name=name, provider="apple", user_id=user_id)
-                elif users_db[email].provider != "apple":
-                    raise HTTPException(status_code=403, detail="Email already registered with a different provider.")
-                payload = {
-                    "sub": email,
-                    "uid": users_db[email].user_id,
-                    "exp": time.time() + 3600
-                }
-                app_token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
-                return {"access_token": app_token, "token_type": "bearer"}
-            except requests.RequestException:
-                raise HTTPException(status_code=503, detail="Apple verification service unavailable")
-            except Exception:
-                raise HTTPException(status_code=401, detail="Invalid Apple token")
-
         #---------------------------------------VECTOR DB ROUTES---------------------------------------
 
         @self.app.post("/store")
         async def store_data(request: StoreRequest, user: User = Depends(get_current_user)):
             """Store text: LLM analyze -> embed -> vector DB"""
             try:
-                self.vector_db.store(request.text, user.user_id)
+                # Check if user has reached the 20-note limit
+                current_count = self.vector_db.count_documents(user.user_id)
+                if current_count >= 20:
+                    return {
+                        "success": False,
+                        "message": "You have reached the maximum limit of 20 notes. Please delete some notes before adding new ones."
+                    }
+
+                _, enhanced_content = self.vector_db.store(request.text, user.user_id)
                 return {
                     "success": True,
-                    "message": request.text,
+                    "message": enhanced_content,
                 }
             except Exception as e:
                 return {
@@ -186,7 +122,6 @@ class API:
             """Get data: embed query -> vector search"""
             try:
                 results = self.vector_db.search(request.query, user.user_id)
-                print(f"Found {len(results)} results for query: {request.query}")
 
                 entries = []
                 if results:
@@ -230,6 +165,22 @@ class API:
                 return {
                     "success": True,
                     "message": f"Data with ID {request.id} has been deleted.",
+                }
+            except Exception as e:
+                return {
+                    "success": False,
+                    "message": str(e)
+                }
+        
+        @self.app.post("/list")
+        async def list_data(user: User = Depends(get_current_user)):
+            """List all stored notes for the user"""
+            try:
+                documents = self.vector_db.get_all_documents(user.user_id)
+                return {
+                    "success": True,
+                    "message": documents,
+                    "count": len(documents)
                 }
             except Exception as e:
                 return {

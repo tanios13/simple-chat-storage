@@ -20,18 +20,18 @@ class VectorService:
         """
         Store content and assign a unique document id for later modification
         """
-        prepared_content = self.llm.prepare_text(content) if False else content
-        embedding = self.embedding_model.get_embedding(prepared_content)
+        embedding = self.embedding_model.get_embedding(content)
         normalized_embedding = self._normalize(np.array(embedding)).tolist()
         doc_id = str(uuid.uuid4())
         collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")
+        enhanced_content = self.llm.preprocess_text(content)
         collection.add(
             embeddings=[normalized_embedding],
-            documents=[self.llm.preprocess_text(content)],
+            documents=[enhanced_content],
             metadatas=[{"id": doc_id}],
             ids=[doc_id]
         )
-        return doc_id
+        return doc_id, enhanced_content
 
     def search(self, query: str, user_id: str, limit: int = 3) -> List[Dict]:
         """
@@ -97,6 +97,35 @@ class VectorService:
             return True
         except Exception:
             return False
+
+    def count_documents(self, user_id: str) -> int:
+        """
+        Count the number of documents stored for a user
+        """
+        collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")
+        return collection.count()
+
+    def get_all_documents(self, user_id: str) -> List[Dict]:
+        """
+        Get all documents stored for a user with their IDs
+        """
+        collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")
+        try:
+            # Get all documents in the collection
+            results = collection.get(include=["documents", "metadatas"])
+            
+            documents = []
+            if results['documents'] and results['metadatas']:
+                for i, doc in enumerate(results['documents']):
+                    metadata = results['metadatas'][i]
+                    documents.append({
+                        "id": metadata.get('id', 'unknown'),
+                        "content": doc
+                    })
+            
+            return documents
+        except Exception:
+            return []
 
     def clear_all(self, user_id: str):
         """
