@@ -23,7 +23,7 @@ class HuggingFaceModel(BaseTextModel):
         )
         
         self._model_name = model_name
-        print(f"✅ Text generation model loaded successfully!")
+        print("✅ Text generation model loaded successfully!")
     
     def generate(self, system_prompt: str, user_prompt: str, max_length: int = 200) -> str:
         """

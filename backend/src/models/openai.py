@@ -18,7 +18,7 @@ class OpenAIModel(BaseTextModel):
         self.client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self._model_name = model_name
         
-        print(f"✅ OpenAI model initialized successfully!")
+        print("✅ OpenAI model initialized successfully!")
     
     def generate(self, system_prompt: str, user_prompt: str, max_length: int = 100) -> str:
         """

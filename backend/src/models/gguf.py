@@ -23,7 +23,7 @@ class GGUFModel(BaseTextModel):
             )
             
             self._model_path = model_path
-            print(f"✅ GGUF model loaded successfully!")
+            print("✅ GGUF model loaded successfully!")
             
         except Exception as e:
             print(f"❌ Failed to load GGUF model: {e}")

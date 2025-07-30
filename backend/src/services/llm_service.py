@@ -1,7 +1,4 @@
-from src.models.open_router import OpenRouterModel
-from src.models.huggingface import HuggingFaceModel
 from src.models.gguf import GGUFModel
-from src.models.openai import OpenAIModel
 from dotenv import load_dotenv
 
 load_dotenv()
