@@ -13,7 +13,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme, ThemeMode } from './contexts/ThemeContext';
 import { useAuth } from './contexts/AuthContext';
-import { AuthWrapper } from './AuthWrapper';
+import { AuthWrapper } from './wrappers/AuthWrapper';
 import { styles } from './styles/AppStyles';
 
 interface SettingItem {

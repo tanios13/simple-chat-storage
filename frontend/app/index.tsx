@@ -17,7 +17,7 @@ import * as Haptics from "expo-haptics";
 import { EntryList } from "./components/EntryList";
 import { PromptInput } from "./components/PromptInput";
 import { EditModal } from "./components/EditModal";
-import { AuthWrapper } from "./AuthWrapper";
+import { AuthWrapper } from "./wrappers/AuthWrapper";
 import { useAuth } from "./contexts/AuthContext";
 import { styles } from "./styles/AppStyles";
 
