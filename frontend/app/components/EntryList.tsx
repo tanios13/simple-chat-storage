@@ -1,19 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Animated,
 } from 'react-native';
 import { EntryCard } from './EntryCard';
-import { styles } from '../styles/AppStyles';
+import { createStyles } from '../styles/ComponentsStyles';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface Entry {
   id: string;
   content: string;
 }
 
-interface EntryListProps {
+export interface EntryListProps {
   entries: Entry[];
   loading: boolean;
   apiResponse: string;
@@ -24,16 +26,125 @@ interface EntryListProps {
   onDeleteFromDB: (entry: Entry) => void;
 }
 
-export const EntryList: React.FC<EntryListProps> = ({
-  entries,
-  loading,
-  apiResponse,
-  showResponse,
-  onCloseResponse,
-  onEdit,
-  onDeleteLocal,
-  onDeleteFromDB,
-}) => {
+// Animation phrases for empty state
+const emptyStateAnimationSequence = [
+  "ideas",
+  "thoughts", 
+  "notes",
+  "memories",
+  "plans",
+  "stories"
+];
+
+export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
+  const {
+    entries,
+    loading,
+    apiResponse,
+    showResponse,
+    onCloseResponse,
+    onEdit,
+    onDeleteLocal,
+    onDeleteFromDB,
+  } = props;
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+
+  // Animation states for empty state
+  const [animatedText, setAnimatedText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isTyping, setIsTyping] = useState(true);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const cursorOpacity = useRef(new Animated.Value(1)).current;
+
+  // Cursor blinking animation
+  useEffect(() => {
+    if (entries.length === 0 && !showResponse) {
+      const blinkCursor = () => {
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(cursorOpacity, {
+              toValue: 0,
+              duration: 500,
+              useNativeDriver: true,
+            }),
+            Animated.timing(cursorOpacity, {
+              toValue: 1,
+              duration: 500,
+              useNativeDriver: true,
+            }),
+          ])
+        ).start();
+      };
+      blinkCursor();
+    }
+  }, [cursorOpacity, entries.length, showResponse]);
+
+  // Text animation effect for empty state
+  useEffect(() => {
+    if (entries.length === 0 && !showResponse) {
+      const animateText = () => {
+        const currentPhrase = emptyStateAnimationSequence[currentIndex];
+        
+        if (isTyping) {
+          // Typing effect
+          if (animatedText.length < currentPhrase.length) {
+            const timer = setTimeout(() => {
+              setAnimatedText(currentPhrase.substring(0, animatedText.length + 1));
+            }, 100);
+            return () => clearTimeout(timer);
+          } else {
+            // Pause before starting to erase
+            const timer = setTimeout(() => {
+              setIsTyping(false);
+            }, 2000);
+            return () => clearTimeout(timer);
+          }
+        } else {
+          // Erasing effect
+          if (animatedText.length > 0) {
+            const timer = setTimeout(() => {
+              setAnimatedText(animatedText.substring(0, animatedText.length - 1));
+            }, 50);
+            return () => clearTimeout(timer);
+          } else {
+            // Move to next phrase
+            const timer = setTimeout(() => {
+              setCurrentIndex((prev) => (prev + 1) % emptyStateAnimationSequence.length);
+              setIsTyping(true);
+            }, 500);
+            return () => clearTimeout(timer);
+          }
+        }
+      };
+
+      const cleanup = animateText();
+      return cleanup;
+    }
+  }, [animatedText, currentIndex, isTyping, entries.length, showResponse]);
+
+  // Floating animation for empty state
+  useEffect(() => {
+    if (entries.length === 0 && !showResponse) {
+      const floatingAnimation = () => {
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(scaleAnim, {
+              toValue: 1.02,
+              duration: 3000,
+              useNativeDriver: true,
+            }),
+            Animated.timing(scaleAnim, {
+              toValue: 1,
+              duration: 3000,
+              useNativeDriver: true,
+            }),
+          ])
+        ).start();
+      };
+      floatingAnimation();
+    }
+  }, [scaleAnim, entries.length, showResponse]);
   const renderContent = () => {
     if (showResponse && apiResponse) {
       return (
@@ -70,13 +181,19 @@ export const EntryList: React.FC<EntryListProps> = ({
     }
 
     return (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyStateIcon}>📝</Text>
-        <Text style={styles.emptyStateTitle}>No entries yet</Text>
+      <Animated.View style={[styles.emptyState, { transform: [{ scale: scaleAnim }] }]}>
+        <Text style={styles.emptyStateIcon}>✨</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+          <Text style={styles.emptyStateTitle}>Ready to store </Text>
+          <Text style={[styles.emptyStateTitle, { color: theme.primary }]}>
+            {animatedText}
+            <Animated.Text style={[{ opacity: cursorOpacity }, styles.emptyStateTitle]}>|</Animated.Text>
+          </Text>
+        </View>
         <Text style={styles.emptyStateText}>
-          Use "Get" to fetch your stored prompts or "Store" to save a new one
-        </Text>
-      </View>
+          Write anything - we'll bring it back when you need it.{'\n'}Use "Search" to retrieve your stored notes, or "Save" to capture new thoughts
+        </Text> 
+      </Animated.View>
     );
   };
 

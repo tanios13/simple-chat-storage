@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   Platform,
+  Animated,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { styles } from '../styles/AppStyles';
+import { useTheme } from '../contexts/ThemeContext';
+import { createStyles } from '../styles/ComponentsStyles';
+import { Feather } from '@expo/vector-icons';
 
 interface Entry {
   id: string;
@@ -32,6 +35,40 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   onDeleteLocal,
   onDeleteFromDB,
 }) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+
+  // Animation refs
+  const slideAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.95)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  // Entrance animation
+  useEffect(() => {
+    const delay = index * 100; // Stagger animation based on index
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.spring(slideAnim, {
+          toValue: 1,
+          useNativeDriver: true,
+          tension: 100,
+          friction: 8,
+        }),
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          useNativeDriver: true,
+          tension: 100,
+          friction: 8,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }, delay);
+  }, [index]);
+
   const hapticFeedback = () => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -40,6 +77,19 @@ export const EntryCard: React.FC<EntryCardProps> = ({
 
   const handleEdit = () => {
     hapticFeedback();
+    // Quick scale animation on press
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 0.98,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
     onEdit(entry);
   };
 
@@ -54,7 +104,23 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   };
 
   return (
-    <View style={styles.entryCard}>
+    <Animated.View 
+      style={[
+        styles.entryCard,
+        {
+          opacity: fadeAnim,
+          transform: [
+            { scale: scaleAnim },
+            {
+              translateX: slideAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [50, 0],
+              }),
+            },
+          ],
+        },
+      ]}
+    >
       <View style={styles.entryHeader}>
         <Text style={styles.entryCounter}>
           {index + 1} of {total}
@@ -65,25 +131,25 @@ export const EntryCard: React.FC<EntryCardProps> = ({
             onPress={handleEdit}
             disabled={loading}
           >
-            <Text style={styles.actionButtonText}>✏️</Text>
+            <Feather name="edit-2" size={20} color={theme.primary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={handleDeleteLocal}
             disabled={loading}
           >
-            <Text style={styles.actionButtonText}>✕</Text>
+            <Feather name="x" size={20} color={theme.warning} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={handleDeleteFromDB}
             disabled={loading}
           >
-            <Text style={styles.actionButtonText}>🗑️</Text>
+            <Feather name="trash-2" size={20} color={theme.error} />
           </TouchableOpacity>
         </View>
       </View>
       <Text style={styles.entryContent}>{entry.content}</Text>
-    </View>
+    </Animated.View>
   );
 };

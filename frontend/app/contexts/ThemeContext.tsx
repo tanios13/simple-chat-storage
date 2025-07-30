@@ -20,33 +20,33 @@ interface ThemeColors {
 }
 
 const lightTheme: ThemeColors = {
-  background: '#F2F2F7',
+  background: '#F7F8FA', // Soft off-white
   surface: '#FFFFFF',
-  card: '#FFFFFF',
-  text: '#000000',
-  textSecondary: '#8E8E93',
-  border: '#C6C6C8',
-  primary: '#007AFF',
-  success: '#34C759',
-  error: '#FF3B30',
-  warning: '#FF9500',
-  inputBackground: '#F2F2F7',
-  shadow: 'rgba(0, 0, 0, 0.1)',
+  card: 'rgba(255,255,255,0.85)', // Glassy effect
+  text: '#181A20', // Deep black
+  textSecondary: '#6C7A89', // Muted blue-gray
+  border: '#E2E8F0', // Light blue-gray
+  primary: '#00E0FF', // Futuristic cyan
+  success: '#00FFB4', // Neon green
+  error: '#FF4C6D', // Vibrant pink-red
+  warning: '#FFD600', // Bright yellow
+  inputBackground: 'rgba(245,247,250,0.85)', // Glassy input
+  shadow: 'rgba(0, 224, 255, 0.08)', // Subtle cyan shadow
 };
 
 const darkTheme: ThemeColors = {
-  background: '#000000',
-  surface: '#1C1C1E',
-  card: '#2C2C2E',
-  text: '#FFFFFF',
-  textSecondary: '#8E8E93',
-  border: '#38383A',
-  primary: '#0A84FF',
-  success: '#30D158',
-  error: '#FF453A',
-  warning: '#FF9F0A',
-  inputBackground: '#1C1C1E',
-  shadow: 'rgba(0, 0, 0, 0.3)',
+  background: '#10131A', // Deep blue-black
+  surface: '#181A20', // Slightly lighter for contrast
+  card: 'rgba(24,26,32,0.85)', // Glassy dark
+  text: '#F7F8FA', // Soft white
+  textSecondary: '#A3B1C6', // Muted blue-gray
+  border: '#232A34', // Dark blue-gray
+  primary: '#00E0FF', // Futuristic cyan
+  success: '#00FFB4', // Neon green
+  error: '#FF4C6D', // Vibrant pink-red
+  warning: '#FFD600', // Bright yellow
+  inputBackground: 'rgba(16,19,26,0.85)', // Glassy input
+  shadow: 'rgba(0, 224, 255, 0.12)', // Subtle cyan shadow
 };
 
 interface ThemeContextType {

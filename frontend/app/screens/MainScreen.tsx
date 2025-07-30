@@ -1,7 +1,4 @@
-// Set your backend IP address here
-const BASE_URL = "http://192.168.1.2:8000";
-
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -11,6 +8,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -18,7 +16,9 @@ import { EntryList } from "../components/EntryList";
 import { PromptInput } from "../components/PromptInput";
 import { EditModal } from "../components/EditModal";
 import { useAuth } from "../contexts/AuthContext";
-import { styles } from "../styles/AppStyles";
+import { styles } from "../styles/MainStyles";
+import { useTheme } from "../contexts/ThemeContext";
+import { apiPost } from "../utils/api";
 
 interface Entry {
   id: string;
@@ -27,6 +27,7 @@ interface Entry {
 
 export default function MainScreen() {
   const { token } = useAuth();
+  const { theme } = useTheme();
   const [prompt, setPrompt] = useState("");
   const [isPromptEditing, setIsPromptEditing] = useState(false);
   const [editedPrompt, setEditedPrompt] = useState("");
@@ -39,6 +40,55 @@ export default function MainScreen() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // Animation refs
+  const headerFadeAnim = useRef(new Animated.Value(0)).current;
+  const headerSlideAnim = useRef(new Animated.Value(-50)).current;
+  const contentFadeAnim = useRef(new Animated.Value(0)).current;
+  const loadingRotateAnim = useRef(new Animated.Value(0)).current;
+
+  // Header entrance animation
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(headerFadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.spring(headerSlideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }),
+    ]).start();
+
+    // Content fade in after header
+    setTimeout(() => {
+      Animated.timing(contentFadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }).start();
+    }, 400);
+  }, []);
+
+  // Loading rotation animation
+  useEffect(() => {
+    if (loading) {
+      const rotateAnimation = Animated.loop(
+        Animated.timing(loadingRotateAnim, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        })
+      );
+      rotateAnimation.start();
+      return () => rotateAnimation.stop();
+    } else {
+      loadingRotateAnim.setValue(0);
+    }
+  }, [loading]);
+
   const hapticFeedback = () => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -50,13 +100,8 @@ export default function MainScreen() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/store`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ text: prompt }),
+      const res = await apiPost('/store', { text: prompt }, {
+        Authorization: `Bearer ${token}`,
       });
       const data = await res.json();
       if (data.success) {
@@ -73,33 +118,36 @@ export default function MainScreen() {
     }
   };
 
+
   const handleGet = async () => {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/get`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ query: prompt }),
+      const res = await apiPost('/get', { query: prompt }, {
+        Authorization: `Bearer ${token}`,
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.message)) {
-        // API returns a list of strings, not objects with id/content
-        const fetchedEntries = data.message.map((content: string, idx: number) => ({ 
-          id: String(idx), 
-          content 
-        }));
-        setEntries(fetchedEntries);
-        setCurrentIndex(0);
-        if (fetchedEntries.length > 0) {
-          setCurrentEntry(fetchedEntries[0]);
-        } else {
+        // Check if we have any entries with null/None ID (informational messages)
+        const informationalEntry = data.message.find((item: any) => item.id === null || item.id === undefined);
+        
+        if (informationalEntry) {
+          // Display as informational message like store success
+          setApiResponse(informationalEntry.content);
+          setShowResponse(true);
+          setEntries([]);
           setCurrentEntry(null);
+        } else {
+          // Regular entries with valid IDs
+          const fetchedEntries = data.message.map((item: any) => ({
+            id: item.id,
+            content: item.content,
+          }));
+          setEntries(fetchedEntries);
+          setCurrentIndex(0);
+          setCurrentEntry(fetchedEntries[0] || null);
+          setShowResponse(false);
         }
-        setShowResponse(false);
       } else {
         Alert.alert("Error", data.message || "Failed to fetch entries");
       }
@@ -109,6 +157,7 @@ export default function MainScreen() {
       setLoading(false);
     }
   };
+
 
   const handleEdit = (entry: Entry) => {
     setCurrentEntry(entry);
@@ -121,14 +170,11 @@ export default function MainScreen() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/modify`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ id: currentEntry.id, message: editedContent }),
-      });
+      const res = await apiPost(
+        "/modify",
+        { id: currentEntry.id, message: editedContent },
+        { Authorization: `Bearer ${token}` }
+      );
       const data = await res.json();
       if (data.success) {
         const updatedEntry = { ...currentEntry, content: editedContent };
@@ -177,14 +223,11 @@ export default function MainScreen() {
             hapticFeedback();
             setLoading(true);
             try {
-              const res = await fetch(`${BASE_URL}/delete`, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({ id: entryToDelete.id, message: "" }),
-              });
+              const res = await apiPost(
+                "/delete",
+                { id: entryToDelete.id, message: "" },
+                { Authorization: `Bearer ${token}` }
+              );
               const data = await res.json();
               if (data.success) {
                 handleDeleteLocal(entryToDelete);
@@ -224,7 +267,7 @@ export default function MainScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}> 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -232,29 +275,53 @@ export default function MainScreen() {
       >
         <View style={styles.content}>
           {/* Header */}
-          <View style={[styles.header, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}> 
+          <Animated.View 
+            style={[
+              styles.header,
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: theme.surface,
+                borderBottomColor: theme.border,
+                opacity: headerFadeAnim,
+                transform: [{ translateY: headerSlideAnim }],
+              },
+            ]}
+          >
             <View style={{ width: 40 }} />
-            <Text style={[styles.title, { textAlign: 'center', flex: 1 }]}>Prompt Store</Text>
+            <Text style={[
+              styles.title,
+              { 
+                textAlign: 'center', 
+                flex: 1, 
+                color: theme.textSecondary,
+              }
+            ]}>
+              Drop Mind
+            </Text>
             <TouchableOpacity
               style={{ width: 40, alignItems: 'flex-end', justifyContent: 'center' }}
               onPress={() => router.push('/settings')}
               accessibilityLabel="Settings"
             >
-              <Ionicons name="settings-outline" size={26} color="#007AFF" />
+              <Ionicons name="settings-outline" size={26} color={theme.primary} />
             </TouchableOpacity>
-          </View>
+          </Animated.View>
 
           {/* Main Content Area */}
-          <EntryList
-            entries={entries}
-            loading={loading}
-            apiResponse={apiResponse}
-            showResponse={showResponse}
-            onCloseResponse={handleCloseResponse}
-            onEdit={handleEdit}
-            onDeleteLocal={handleDeleteLocal}
-            onDeleteFromDB={handleDeleteFromDB}
-          />
+          <Animated.View style={{ flex: 1, opacity: contentFadeAnim }}>
+            <EntryList
+              entries={entries}
+              loading={loading}
+              apiResponse={apiResponse}
+              showResponse={showResponse}
+              onCloseResponse={handleCloseResponse}
+              onEdit={handleEdit}
+              onDeleteLocal={handleDeleteLocal}
+              onDeleteFromDB={handleDeleteFromDB}
+            />
+          </Animated.View>
 
           {/* Bottom Input */}
           <PromptInput

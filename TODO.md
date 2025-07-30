@@ -1,4 +1,9 @@
 - Add token limit
-- Adapt color theme to all app
-- Fix scrolling list for language and theme
 - Add delete account
+- fix delete
+- List all data
+
+Features:
+- Add voice to text
+- Store images
+- improve backend for enhanced text
