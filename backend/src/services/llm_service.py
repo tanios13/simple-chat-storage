@@ -21,9 +21,11 @@ class LLMService:
             - Numbered steps  
             - Paragraphs or line breaks  
             - Headings  
-            - Checklists or tables
+            - Tables
+            - Checklists
 
             Format the output as **Markdown** for better readability.
+            Don't add any additional explanations or summaries.
 
             ---
 

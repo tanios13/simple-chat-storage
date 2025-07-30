@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 
 interface User {
   email: string;
@@ -87,6 +88,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await AsyncStorage.setItem('auth_token', data.access_token);
         await AsyncStorage.setItem('auth_user', JSON.stringify(userInfo));
 
+        // Reset navigation to main screen after successful login
+        router.replace('/');
+
         return true;
       } else {
         return data.detail || 'Invalid email or password.';
@@ -117,7 +121,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (response.ok && data.success) {
         // After successful signup, automatically log in
-        return await login(email, password) ? true : 'Login after signup failed';
+        const loginResult = await login(email, password);
+        return loginResult === true ? true : 'Login after signup failed';
       } else {
         return data.detail || 'Unknown error';
       }
@@ -136,6 +141,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setToken(null);
       await AsyncStorage.removeItem('auth_token');
       await AsyncStorage.removeItem('auth_user');
+      
+      // Reset navigation to main screen after logout
+      router.replace('/');
     } catch (error) {
       console.error('Logout error:', error);
     }

@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '../contexts/AuthContext';
+import { apiPost } from '../utils/api';
 import { useTheme } from '../contexts/ThemeContext';
 import { styles } from '../styles/AppStyles';
 
@@ -55,11 +56,7 @@ export default function LoginScreen() {
           setLoading(true);
           const googleToken = response.authentication?.idToken;
           if (!googleToken) throw new Error('No Google token');
-          const res = await fetch('http://192.168.1.2:8000/auth/google', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token: googleToken }),
-          });
+          const res = await apiPost('/auth/google', { token: googleToken });
           const data = await res.json();
           if (res.ok && data.access_token) {
             await loginWithToken(data.access_token, 'google');
@@ -87,11 +84,7 @@ export default function LoginScreen() {
         ],
       });
       if (!credential.identityToken) throw new Error('No Apple token');
-      const res = await fetch('http://192.168.1.2:8000/auth/apple', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: credential.identityToken }),
-      });
+      const res = await apiPost('/auth/apple', { token: credential.identityToken });
       const data = await res.json();
       if (res.ok && data.access_token) {
         await loginWithToken(data.access_token, 'apple');
