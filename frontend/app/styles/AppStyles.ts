@@ -387,4 +387,91 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 4,
   },
+
+  // Login Screen Styles
+  loginContainer: {
+    flex: 1,
+  },
+  loginContent: {
+    flex: 1,
+    paddingHorizontal: 24,
+    justifyContent: 'center',
+    minHeight: '100%',
+  },
+  loginHeader: {
+    alignItems: 'center',
+    marginBottom: 48,
+  },
+  logoContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
+  loginTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  loginSubtitle: {
+    fontSize: 16,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  loginForm: {
+    marginBottom: 32,
+  },
+  inputGroup: {
+    marginBottom: 24,
+  },
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    gap: 12,
+  },
+  loginInput: {
+    flex: 1,
+    fontSize: 16,
+    textAlignVertical: 'center',
+  },
+  passwordToggle: {
+    padding: 4,
+  },
+  loginButton: {
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  loginButtonText: {
+    color: 'white',
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  loginFooter: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 4,
+  },
+  toggleText: {
+    fontSize: 16,
+  },
+  toggleButton: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });

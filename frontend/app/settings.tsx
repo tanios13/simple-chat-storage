@@ -12,6 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme, ThemeMode } from './contexts/ThemeContext';
+import { useAuth } from './contexts/AuthContext';
+import { AuthWrapper } from './AuthWrapper';
 import { styles } from './styles/AppStyles';
 
 interface SettingItem {
@@ -25,8 +27,9 @@ interface SettingItem {
   rightElement?: React.ReactNode;
 }
 
-export default function SettingsScreen() {
+function SettingsContent() {
   const { theme, themeMode, setThemeMode, isDark } = useTheme();
+  const { user, logout } = useAuth();
   const [appearanceDropdown, setAppearanceDropdown] = useState(false);
   const [languageDropdown, setLanguageDropdown] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
@@ -40,6 +43,24 @@ export default function SettingsScreen() {
   const handleBack = () => {
     hapticFeedback();
     router.back();
+  };
+
+  const handleLogout = () => {
+    hapticFeedback();
+    Alert.alert(
+      'Sign Out',
+      'Are you sure you want to sign out?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Sign Out',
+          style: 'destructive',
+          onPress: async () => {
+            await logout();
+          },
+        },
+      ]
+    );
   };
 
   const showComingSoon = (feature: string) => {
@@ -227,6 +248,18 @@ export default function SettingsScreen() {
     },
   ];
 
+  const logoutSettings: SettingItem[] = [
+    {
+      id: 'logout',
+      title: 'Sign Out',
+      subtitle: 'Sign out of your account',
+      icon: 'log-out-outline',
+      iconColor: theme.error,
+      backgroundColor: isDark ? 'rgba(255, 69, 58, 0.2)' : '#FFEBEE',
+      onPress: handleLogout,
+    },
+  ];
+
   return (
     <SafeAreaView style={[styles.settingsContainer, { backgroundColor: theme.background }]}>
       {/* Header */}
@@ -248,8 +281,12 @@ export default function SettingsScreen() {
             <Ionicons name="person" size={40} color={theme.primary} />
           </View>
           <View style={styles.profileInfo}>
-            <Text style={[styles.profileName, { color: theme.text }]}>John Doe</Text>
-            <Text style={[styles.profileEmail, { color: theme.textSecondary }]}>john.doe@example.com</Text>
+            <Text style={[styles.profileName, { color: theme.text }]}>
+              {user?.email?.split('@')[0] || 'User'}
+            </Text>
+            <Text style={[styles.profileEmail, { color: theme.textSecondary }]}>
+              {user?.email || 'user@example.com'}
+            </Text>
           </View>
           <TouchableOpacity 
             style={[styles.editButton, { backgroundColor: theme.primary }]}
@@ -302,6 +339,9 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {/* Logout Section */}
+        {renderSettingSection('', logoutSettings)}
+
         {/* App Info */}
         <View style={styles.appInfo}>
           <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>Version 1.0.0</Text>
@@ -309,5 +349,13 @@ export default function SettingsScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+export default function SettingsScreen() {
+  return (
+    <AuthWrapper>
+      <SettingsContent />
+    </AuthWrapper>
   );
 }

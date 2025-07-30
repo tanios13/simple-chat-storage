@@ -1,8 +1,5 @@
-
 // Set your backend IP address here
 const BASE_URL = "http://192.168.1.2:8000";
-// Hardcoded JWT token for testing
-const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjMyZTMwY2NiLTFlZjMtNDgyNS05NGQwLTBkYTQ3NzhiYzgwMyIsImV4cCI6MTc1Mzg3ODAwNy41NzU4NTI2fQ.G-rOsc4fFEFQbj435XXgfxq1N7RDPhdYvW_xWB078OQ";
 
 import React, { useState } from "react";
 import { TouchableOpacity } from "react-native";
@@ -20,6 +17,8 @@ import * as Haptics from "expo-haptics";
 import { EntryList } from "./components/EntryList";
 import { PromptInput } from "./components/PromptInput";
 import { EditModal } from "./components/EditModal";
+import { AuthWrapper } from "./AuthWrapper";
+import { useAuth } from "./contexts/AuthContext";
 import { styles } from "./styles/AppStyles";
 
 interface Entry {
@@ -27,7 +26,8 @@ interface Entry {
   content: string;
 }
 
-export default function Index() {
+function MainApp() {
+  const { token } = useAuth();
   const [prompt, setPrompt] = useState("");
   const [isPromptEditing, setIsPromptEditing] = useState(false);
   const [editedPrompt, setEditedPrompt] = useState("");
@@ -55,7 +55,7 @@ export default function Index() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${TEST_TOKEN}`,
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({ text: prompt }),
       });
@@ -82,7 +82,7 @@ export default function Index() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${TEST_TOKEN}`,
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({ query: prompt }),
       });
@@ -126,7 +126,7 @@ export default function Index() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${TEST_TOKEN}`,
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({ id: currentEntry.id, message: editedContent }),
       });
@@ -182,7 +182,7 @@ export default function Index() {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
-                  "Authorization": `Bearer ${TEST_TOKEN}`,
+                  "Authorization": `Bearer ${token}`,
                 },
                 body: JSON.stringify({ id: entryToDelete.id, message: "" }),
               });
@@ -289,5 +289,13 @@ export default function Index() {
         onContentChange={setEditedPrompt}
       />
     </SafeAreaView>
+  );
+}
+
+export default function Index() {
+  return (
+    <AuthWrapper>
+      <MainApp />
+    </AuthWrapper>
   );
 }
