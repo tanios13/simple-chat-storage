@@ -191,8 +191,8 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
           </Text>
         </View>
         <Text style={styles.emptyStateText}>
-          Use "Search" to retrieve your stored notes, or "Save" to capture new ideas
-        </Text>
+          Write anything - we'll bring it back when you need it.{'\n'}Use "Search" to retrieve your stored notes, or "Save" to capture new thoughts
+        </Text> 
       </Animated.View>
     );
   };

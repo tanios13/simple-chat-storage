@@ -1,7 +1,7 @@
 // Set your backend IP address here
 const BASE_URL = "http://192.168.1.2:8000";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -11,6 +11,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -40,6 +41,55 @@ export default function MainScreen() {
   const [loading, setLoading] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Animation refs
+  const headerFadeAnim = useRef(new Animated.Value(0)).current;
+  const headerSlideAnim = useRef(new Animated.Value(-50)).current;
+  const contentFadeAnim = useRef(new Animated.Value(0)).current;
+  const loadingRotateAnim = useRef(new Animated.Value(0)).current;
+
+  // Header entrance animation
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(headerFadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.spring(headerSlideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }),
+    ]).start();
+
+    // Content fade in after header
+    setTimeout(() => {
+      Animated.timing(contentFadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }).start();
+    }, 400);
+  }, []);
+
+  // Loading rotation animation
+  useEffect(() => {
+    if (loading) {
+      const rotateAnimation = Animated.loop(
+        Animated.timing(loadingRotateAnim, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        })
+      );
+      rotateAnimation.start();
+      return () => rotateAnimation.stop();
+    } else {
+      loadingRotateAnim.setValue(0);
+    }
+  }, [loading]);
 
   const hapticFeedback = () => {
     if (Platform.OS !== "web") {
@@ -234,16 +284,20 @@ export default function MainScreen() {
       >
         <View style={styles.content}>
           {/* Header */}
-          <View style={[
-            styles.header,
-            {
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              backgroundColor: theme.surface,
-              borderBottomColor: theme.border,
-            },
-          ]}>
+          <Animated.View 
+            style={[
+              styles.header,
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: theme.surface,
+                borderBottomColor: theme.border,
+                opacity: headerFadeAnim,
+                transform: [{ translateY: headerSlideAnim }],
+              },
+            ]}
+          >
             <View style={{ width: 40 }} />
             <Text style={[
               styles.title,
@@ -258,19 +312,21 @@ export default function MainScreen() {
             >
               <Ionicons name="settings-outline" size={26} color={theme.primary} />
             </TouchableOpacity>
-          </View>
+          </Animated.View>
 
           {/* Main Content Area */}
-          <EntryList
-            entries={entries}
-            loading={loading}
-            apiResponse={apiResponse}
-            showResponse={showResponse}
-            onCloseResponse={handleCloseResponse}
-            onEdit={handleEdit}
-            onDeleteLocal={handleDeleteLocal}
-            onDeleteFromDB={handleDeleteFromDB}
-          />
+          <Animated.View style={{ flex: 1, opacity: contentFadeAnim }}>
+            <EntryList
+              entries={entries}
+              loading={loading}
+              apiResponse={apiResponse}
+              showResponse={showResponse}
+              onCloseResponse={handleCloseResponse}
+              onEdit={handleEdit}
+              onDeleteLocal={handleDeleteLocal}
+              onDeleteFromDB={handleDeleteFromDB}
+            />
+          </Animated.View>
 
           {/* Bottom Input */}
           <PromptInput
