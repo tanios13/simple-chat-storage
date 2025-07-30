@@ -249,7 +249,7 @@ export default function MainScreen() {
               styles.title,
               { textAlign: 'center', flex: 1, color: theme.text }
             ]}>
-              Prompt Store
+              Drop Mind
             </Text>
             <TouchableOpacity
               style={{ width: 40, alignItems: 'flex-end', justifyContent: 'center' }}

@@ -1,2 +1,3 @@
 - Add token limit
 - Add delete account
+- fix delete

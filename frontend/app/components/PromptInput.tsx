@@ -65,7 +65,7 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
             styles.buttonText, 
             isDisabled && styles.buttonTextDisabled
           ]}>
-            Get
+            Search
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -81,7 +81,7 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
             styles.buttonText, 
             isDisabled && styles.buttonTextDisabled
           ]}>
-            Store
+            Save
           </Text>
         </TouchableOpacity>
       </View>
