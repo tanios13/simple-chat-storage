@@ -11,8 +11,8 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
-  signup: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<true | string>;
+  signup: (email: string, password: string) => Promise<true | string>;
   logout: () => Promise<void>;
   isAuthenticated: boolean;
 }
@@ -60,7 +60,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<true | string> => {
     try {
       const formData = new FormData();
       formData.append('username', email);
@@ -89,16 +89,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
         return true;
       } else {
-        console.error('Login failed:', data.detail || 'Unknown error');
-        return false;
+        return data.detail || 'Invalid email or password.';
       }
-    } catch (error) {
-      console.error('Login error:', error);
-      return false;
+    } catch (error: unknown) {
+      let msg = 'Unknown error';
+      if (error && typeof error === 'object' && 'message' in error) {
+        msg = (error as Error).message;
+      }
+      return 'Login error: ' + msg;
     }
   };
 
-  const signup = async (email: string, password: string): Promise<boolean> => {
+  const signup = async (email: string, password: string): Promise<true | string> => {
     try {
       const response = await fetch(`${BASE_URL}/signup`, {
         method: 'POST',
@@ -115,14 +117,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (response.ok && data.success) {
         // After successful signup, automatically log in
-        return await login(email, password);
+        return await login(email, password) ? true : 'Login after signup failed';
       } else {
-        console.error('Signup failed:', data.detail || 'Unknown error');
-        return false;
+        return data.detail || 'Unknown error';
       }
-    } catch (error) {
-      console.error('Signup error:', error);
-      return false;
+    } catch (error: unknown) {
+      let msg = 'Unknown error';
+      if (error && typeof error === 'object' && 'message' in error) {
+        msg = (error as Error).message;
+      }
+      return 'Signup error: ' + msg;
     }
   };
 
