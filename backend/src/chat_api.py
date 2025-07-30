@@ -7,6 +7,7 @@ from passlib.context import CryptContext
 import jwt
 import time
 import requests
+import uuid
 from jwt import PyJWKClient
 
 SECRET_KEY = "your-secret-key"  # Change this in production
@@ -187,19 +188,18 @@ class API:
                 results = self.vector_db.search(request.query, user.user_id)
                 print(f"Found {len(results)} results for query: {request.query}")
 
-                content_list = []
+                entries = []
                 if results:
                     for result in results:
-                        if isinstance(result, dict) and 'content' in result:
-                            content_list.append(result['content'])
-                        elif isinstance(result, str):
-                            content_list.append(result)
+                        entries.append({
+                            'id': result['id'],
+                            'content': result['content']
+                        })
 
-                print(f"Found {len(content_list)} results for query: {request.query}")
                 return {
                     "success": True,
                     "query": request.query,
-                    "message": content_list if content_list else ["No relevant information found."],
+                    "message": entries if entries else [{"id": None, "content": "No relevant information found."}],
                 }
             except Exception as e:
                 return {

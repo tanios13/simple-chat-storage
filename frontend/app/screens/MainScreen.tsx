@@ -131,14 +131,26 @@ export default function MainScreen() {
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.message)) {
-        const fetchedEntries = data.message.map((content: string, idx: number) => ({
-          id: String(idx),
-          content,
-        }));
-        setEntries(fetchedEntries);
-        setCurrentIndex(0);
-        setCurrentEntry(fetchedEntries[0] || null);
-        setShowResponse(false);
+        // Check if we have any entries with null/None ID (informational messages)
+        const informationalEntry = data.message.find((item: any) => item.id === null || item.id === undefined);
+        
+        if (informationalEntry) {
+          // Display as informational message like store success
+          setApiResponse(informationalEntry.content);
+          setShowResponse(true);
+          setEntries([]);
+          setCurrentEntry(null);
+        } else {
+          // Regular entries with valid IDs
+          const fetchedEntries = data.message.map((item: any) => ({
+            id: item.id,
+            content: item.content,
+          }));
+          setEntries(fetchedEntries);
+          setCurrentIndex(0);
+          setCurrentEntry(fetchedEntries[0] || null);
+          setShowResponse(false);
+        }
       } else {
         Alert.alert("Error", data.message || "Failed to fetch entries");
       }
