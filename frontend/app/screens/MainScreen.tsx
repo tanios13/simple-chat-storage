@@ -21,6 +21,7 @@ import { EditModal } from "../components/EditModal";
 import { useAuth } from "../contexts/AuthContext";
 import { styles } from "../styles/MainStyles";
 import { useTheme } from "../contexts/ThemeContext";
+import { apiPost } from "../utils/api";
 
 interface Entry {
   id: string;
@@ -102,13 +103,8 @@ export default function MainScreen() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/store`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ text: prompt }),
+      const res = await apiPost('/store', { text: prompt }, {
+        Authorization: `Bearer ${token}`,
       });
       const data = await res.json();
       if (data.success) {
@@ -125,32 +121,23 @@ export default function MainScreen() {
     }
   };
 
+
   const handleGet = async () => {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/get`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ query: prompt }),
+      const res = await apiPost('/get', { query: prompt }, {
+        Authorization: `Bearer ${token}`,
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.message)) {
-        // API returns a list of strings, not objects with id/content
-        const fetchedEntries = data.message.map((content: string, idx: number) => ({ 
-          id: String(idx), 
-          content 
+        const fetchedEntries = data.message.map((content: string, idx: number) => ({
+          id: String(idx),
+          content,
         }));
         setEntries(fetchedEntries);
         setCurrentIndex(0);
-        if (fetchedEntries.length > 0) {
-          setCurrentEntry(fetchedEntries[0]);
-        } else {
-          setCurrentEntry(null);
-        }
+        setCurrentEntry(fetchedEntries[0] || null);
         setShowResponse(false);
       } else {
         Alert.alert("Error", data.message || "Failed to fetch entries");
@@ -161,6 +148,7 @@ export default function MainScreen() {
       setLoading(false);
     }
   };
+
 
   const handleEdit = (entry: Entry) => {
     setCurrentEntry(entry);
@@ -173,14 +161,11 @@ export default function MainScreen() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/modify`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ id: currentEntry.id, message: editedContent }),
-      });
+      const res = await apiPost(
+        "/modify",
+        { id: currentEntry.id, message: editedContent },
+        { Authorization: `Bearer ${token}` }
+      );
       const data = await res.json();
       if (data.success) {
         const updatedEntry = { ...currentEntry, content: editedContent };
@@ -229,14 +214,11 @@ export default function MainScreen() {
             hapticFeedback();
             setLoading(true);
             try {
-              const res = await fetch(`${BASE_URL}/delete`, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({ id: entryToDelete.id, message: "" }),
-              });
+              const res = await apiPost(
+                "/delete",
+                { id: entryToDelete.id, message: "" },
+                { Authorization: `Bearer ${token}` }
+              );
               const data = await res.json();
               if (data.success) {
                 handleDeleteLocal(entryToDelete);
