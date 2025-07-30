@@ -1,5 +1,8 @@
+
+// Set your backend IP address here
+const BASE_URL = "http://192.168.1.2:8000";
 // Hardcoded JWT token for testing
-const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjI0MzU0OGY0LTAyN2UtNGZjMy04ZjI2LWZiODBjYTE5NzE2YSIsImV4cCI6MTc1Mzg3MjQxMC4xMTk1Mn0.DBeP7TmOgwLYA40VbIJry3gfiVWW04nwARbBipM99O0";
+const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjI0MzU0OGY0LTAyN2UtNGZjMy04ZjI2LWZiODBjYTE5NzE2YSIsImV4cCI6MTc1Mzg3NjIzMC4yNTgzNjY4fQ.ZZO-ytEIub44bEjPmUOzpe6lelwUDM3Rbc6IDq8D3-U";
 
 import React, { useState } from "react";
 import {
@@ -44,7 +47,7 @@ export default function Index() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/store", {
+      const res = await fetch(`${BASE_URL}/store`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -71,7 +74,7 @@ export default function Index() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/get", {
+      const res = await fetch(`${BASE_URL}/get`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -115,7 +118,7 @@ export default function Index() {
     hapticFeedback();
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/modify", {
+      const res = await fetch(`${BASE_URL}/modify`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
