@@ -5,9 +5,10 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import { styles } from '../styles/ComponentsStyles';
+import { createStyles } from '../styles/ComponentsStyles';
+import { useTheme } from '../contexts/ThemeContext';
 
-interface PromptInputProps {
+export interface PromptInputProps {
   prompt: string;
   loading: boolean;
   onPromptChange: (text: string) => void;
@@ -16,14 +17,17 @@ interface PromptInputProps {
   onExtend: () => void;
 }
 
-export const PromptInput: React.FC<PromptInputProps> = ({
-  prompt,
-  loading,
-  onPromptChange,
-  onGet,
-  onStore,
-  onExtend,
-}) => {
+export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps) => {
+  const {
+    prompt,
+    loading,
+    onPromptChange,
+    onGet,
+    onStore,
+    onExtend,
+  } = props;
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
   const isDisabled = loading || !prompt.trim();
 
   return (

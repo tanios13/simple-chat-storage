@@ -19,6 +19,7 @@ import { PromptInput } from "../components/PromptInput";
 import { EditModal } from "../components/EditModal";
 import { useAuth } from "../contexts/AuthContext";
 import { styles } from "../styles/MainStyles";
+import { useTheme } from "../contexts/ThemeContext";
 
 interface Entry {
   id: string;
@@ -27,6 +28,7 @@ interface Entry {
 
 export default function MainScreen() {
   const { token } = useAuth();
+  const { theme } = useTheme();
   const [prompt, setPrompt] = useState("");
   const [isPromptEditing, setIsPromptEditing] = useState(false);
   const [editedPrompt, setEditedPrompt] = useState("");
@@ -224,7 +226,7 @@ export default function MainScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}> 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -232,15 +234,29 @@ export default function MainScreen() {
       >
         <View style={styles.content}>
           {/* Header */}
-          <View style={[styles.header, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}> 
+          <View style={[
+            styles.header,
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: theme.surface,
+              borderBottomColor: theme.border,
+            },
+          ]}>
             <View style={{ width: 40 }} />
-            <Text style={[styles.title, { textAlign: 'center', flex: 1 }]}>Prompt Store</Text>
+            <Text style={[
+              styles.title,
+              { textAlign: 'center', flex: 1, color: theme.text }
+            ]}>
+              Prompt Store
+            </Text>
             <TouchableOpacity
               style={{ width: 40, alignItems: 'flex-end', justifyContent: 'center' }}
               onPress={() => router.push('/settings')}
               accessibilityLabel="Settings"
             >
-              <Ionicons name="settings-outline" size={26} color="#007AFF" />
+              <Ionicons name="settings-outline" size={26} color={theme.primary} />
             </TouchableOpacity>
           </View>
 

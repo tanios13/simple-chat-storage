@@ -6,7 +6,8 @@ import {
   Platform,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { styles } from '../styles/ComponentsStyles';
+import { useTheme } from '../contexts/ThemeContext';
+import { createStyles } from '../styles/ComponentsStyles';
 
 interface Entry {
   id: string;
@@ -32,6 +33,9 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   onDeleteLocal,
   onDeleteFromDB,
 }) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+
   const hapticFeedback = () => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

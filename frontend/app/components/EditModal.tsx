@@ -11,7 +11,8 @@ import {
   Keyboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { styles } from '../styles/ComponentsStyles';
+import { useTheme } from '../contexts/ThemeContext';
+import { createStyles } from '../styles/ComponentsStyles';
 
 interface EditModalProps {
   visible: boolean;
@@ -30,6 +31,9 @@ export const EditModal: React.FC<EditModalProps> = ({
   onSave,
   onContentChange,
 }) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+
   return (
     <Modal
       visible={visible}
@@ -68,7 +72,7 @@ export const EditModal: React.FC<EditModalProps> = ({
                   multiline
                   autoFocus
                   placeholder="Enter content..."
-                  placeholderTextColor="#999"
+                  placeholderTextColor={theme.textSecondary}
                 />
               </View>
             </View>

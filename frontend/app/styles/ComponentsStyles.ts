@@ -1,17 +1,19 @@
 import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create({
+export const createStyles = (theme: any) => StyleSheet.create({
   // Entry Card Styles
   entryCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.surface,
     borderRadius: 16,
     padding: 20,
     marginTop: 24,
-    shadowColor: "#000",
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   entryHeader: {
     flexDirection: "row",
@@ -21,7 +23,7 @@ export const styles = StyleSheet.create({
   },
   entryCounter: {
     fontSize: 14,
-    color: "#666",
+    color: theme.textSecondary,
     fontWeight: "500",
   },
   entryActions: {
@@ -30,7 +32,7 @@ export const styles = StyleSheet.create({
   },
   entryContent: {
     fontSize: 16,
-    color: "#181818",
+    color: theme.text,
     lineHeight: 24,
     marginBottom: 20,
   },
@@ -40,9 +42,11 @@ export const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: theme.inputBackground,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   actionButtonText: {
     fontSize: 16,
@@ -50,26 +54,28 @@ export const styles = StyleSheet.create({
 
   // Response Card Styles
   responseCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.surface,
     borderRadius: 16,
     padding: 20,
     marginTop: 24,
-    shadowColor: "#000",
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
     position: "relative",
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   responseTitle: {
     fontSize: 18,
     fontWeight: "600",
-    color: "#181818",
+    color: theme.text,
     marginBottom: 12,
   },
   responseText: {
     fontSize: 16,
-    color: "#4D4D4D",
+    color: theme.text,
     lineHeight: 24,
   },
   closeButton: {
@@ -79,13 +85,15 @@ export const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: theme.inputBackground,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   closeButtonText: {
     fontSize: 16,
-    color: "#666",
+    color: theme.textSecondary,
   },
 
   // Empty State Styles
@@ -102,12 +110,12 @@ export const styles = StyleSheet.create({
   emptyStateTitle: {
     fontSize: 20,
     fontWeight: "600",
-    color: "#181818",
+    color: theme.text,
     marginBottom: 8,
   },
   emptyStateText: {
     fontSize: 16,
-    color: "#666",
+    color: theme.textSecondary,
     textAlign: "center",
     lineHeight: 22,
     paddingHorizontal: 32,
@@ -115,23 +123,25 @@ export const styles = StyleSheet.create({
 
   // Prompt Input Styles
   bottomInput: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.surface,
     borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
+    borderTopColor: theme.border,
     paddingHorizontal: 24,
     paddingVertical: 16,
   },
   inputContainer: {
-    backgroundColor: "#F8F8F8",
+    backgroundColor: theme.inputBackground,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 12,
     minHeight: 48,
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   textInput: {
     fontSize: 16,
-    color: "#181818",
+    color: theme.text,
     maxHeight: 120,
   },
   buttonContainer: {
@@ -146,27 +156,30 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   getButton: {
-    backgroundColor: "#F5F5F5",
+    backgroundColor: theme.inputBackground,
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   storeButton: {
-    backgroundColor: "#007AFF",
+    backgroundColor: theme.primary,
   },
   buttonDisabled: {
-    backgroundColor: "#E5E5E5",
+    backgroundColor: theme.inputBackground,
+    opacity: 0.5,
   },
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: theme.text,
   },
   buttonTextDisabled: {
-    color: "#999",
+    color: theme.textSecondary,
   },
 
   // Edit Modal Styles
   modalContainer: {
     flex: 1,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: theme.background,
   },
   modalHeader: {
     flexDirection: "row",
@@ -175,13 +188,13 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E5",
-    backgroundColor: "#FFFFFF",
+    borderBottomColor: theme.border,
+    backgroundColor: theme.surface,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "600",
-    color: "#181818",
+    color: theme.text,
   },
   modalButton: {
     paddingVertical: 8,
@@ -189,7 +202,7 @@ export const styles = StyleSheet.create({
   },
   modalButtonText: {
     fontSize: 16,
-    color: "#007AFF",
+    color: theme.primary,
   },
   saveButtonText: {
     fontWeight: "600",
@@ -200,17 +213,25 @@ export const styles = StyleSheet.create({
   },
   editInput: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.surface,
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: "#181818",
+    color: theme.text,
     textAlignVertical: "top",
-    shadowColor: "#000",
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+
+  // Main Content Styles
+  mainContent: {
+    flex: 1,
+    paddingHorizontal: 24,
   },
 
   // Navigation Styles
@@ -223,19 +244,21 @@ export const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: theme.inputBackground,
     borderRadius: 12,
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: theme.border,
   },
   navButtonText: {
     fontSize: 14,
-    color: "#666",
+    color: theme.textSecondary,
     fontWeight: "500",
   },
 
   // Extend Button Styles
   extendButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: theme.warning,
     marginLeft: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,

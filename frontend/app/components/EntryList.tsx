@@ -6,14 +6,15 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { EntryCard } from './EntryCard';
-import { styles } from '../styles/ComponentsStyles';
+import { createStyles } from '../styles/ComponentsStyles';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface Entry {
   id: string;
   content: string;
 }
 
-interface EntryListProps {
+export interface EntryListProps {
   entries: Entry[];
   loading: boolean;
   apiResponse: string;
@@ -24,16 +25,19 @@ interface EntryListProps {
   onDeleteFromDB: (entry: Entry) => void;
 }
 
-export const EntryList: React.FC<EntryListProps> = ({
-  entries,
-  loading,
-  apiResponse,
-  showResponse,
-  onCloseResponse,
-  onEdit,
-  onDeleteLocal,
-  onDeleteFromDB,
-}) => {
+export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
+  const {
+    entries,
+    loading,
+    apiResponse,
+    showResponse,
+    onCloseResponse,
+    onEdit,
+    onDeleteLocal,
+    onDeleteFromDB,
+  } = props;
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
   const renderContent = () => {
     if (showResponse && apiResponse) {
       return (
