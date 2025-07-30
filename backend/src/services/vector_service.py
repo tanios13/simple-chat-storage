@@ -3,12 +3,15 @@ import uuid
 import numpy as np
 
 from typing import List, Dict
-from src.embeddings.sentence_transformers_embedding import SentenceTransformersEmbedding
+from src.embeddings.sentence_transformers import SentenceTransformersEmbedding
+from src.services.llm_service import LLMService
 
 class VectorService:
+
     def __init__(self):
         self.client = chromadb.PersistentClient(path="./data/chroma_db")
         self.embedding_model = SentenceTransformersEmbedding()
+        self.llm = LLMService()
 
     def _normalize(self, vec: np.ndarray) -> np.ndarray:
         return vec / np.linalg.norm(vec)
@@ -17,13 +20,14 @@ class VectorService:
         """
         Store content and assign a unique document id for later modification
         """
-        embedding = self.embedding_model.get_embedding(content)
+        prepared_content = self.llm.prepare_text(content) if False else content
+        embedding = self.embedding_model.get_embedding(prepared_content)
         normalized_embedding = self._normalize(np.array(embedding)).tolist()
         doc_id = str(uuid.uuid4())
         collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")
         collection.add(
             embeddings=[normalized_embedding],
-            documents=[content],
+            documents=[self.llm.preprocess_text(content)],
             metadatas=[{"id": doc_id}],
             ids=[doc_id]
         )
@@ -51,7 +55,7 @@ class VectorService:
         if search_results['documents'] and search_results['documents'][0]:
             for i, doc in enumerate(search_results['documents'][0]):
                 distance = search_results['distances'][0][i]
-                similarity = (1 - distance + 1) / 2
+                similarity = (2 - distance) / 2
                 metadata = search_results['metadatas'][0][i]
                 filtered_results.append({
                     "content": doc,
@@ -63,7 +67,6 @@ class VectorService:
         # Apply the final limit after filtering
         return filtered_results[:limit]
     
-
     def modify(self, content: str, user_id: str, doc_id: str) -> bool:
         """
         Modify the content of a stored document by its id for a user
@@ -83,6 +86,17 @@ class VectorService:
             ids=[doc_id]
         )
         return True
+    
+    def delete(self, user_id: str, doc_id: str) -> bool:
+        """
+        Delete a stored document by its id for a user
+        """
+        collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")
+        try:
+            collection.delete(ids=[doc_id])
+            return True
+        except Exception:
+            return False
 
     def clear_all(self, user_id: str):
         """

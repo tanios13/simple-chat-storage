@@ -1,6 +1,6 @@
 import json
 import numpy as np
-from src.embeddings.sentence_transformers_embedding import SentenceTransformersEmbedding
+from backend.src.embeddings.sentence_transformers import SentenceTransformersEmbedding
 import statistics
 
 def cosine_similarity(vec1, vec2):

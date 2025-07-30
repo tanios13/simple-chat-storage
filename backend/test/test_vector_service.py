@@ -43,14 +43,12 @@ def test_scenarios_baseline(notes, queries, topk=5):
         if pos:
             for k in range(pos, topk + 1):
                 top_hits[k] += 1
-            print(f"Query: '{query_text}' | Matched: '{expected_text}' | Similarity: {matched_score:.4f}")
         else:
             failed.append({
                 "query": query_text,
                 "expected": expected_text,
                 "results": [r['content'] for r in results]
             })
-            print(f"Query: '{query_text}' | FAILED to match | Similarity: None")
 
     return top_hits, failed, total
 
@@ -63,7 +61,7 @@ def main():
     queries = data["queries"]
     print(f"Loaded {len(notes)} notes and {len(queries)} queries")
 
-    baseline_hits, baseline_failed, total = test_scenarios_baseline(notes, queries, topk=5)
+    baseline_hits, baseline_failed, total = test_scenarios_baseline(notes, queries, topk=2)
 
     print("\nBaseline Results:")
     for k in sorted(baseline_hits.keys()):

@@ -1,0 +1,85 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
+import { styles } from '../styles/AppStyles';
+
+interface PromptInputProps {
+  prompt: string;
+  loading: boolean;
+  onPromptChange: (text: string) => void;
+  onGet: () => void;
+  onStore: () => void;
+  onExtend: () => void;
+}
+
+export const PromptInput: React.FC<PromptInputProps> = ({
+  prompt,
+  loading,
+  onPromptChange,
+  onGet,
+  onStore,
+  onExtend,
+}) => {
+  const isDisabled = loading || !prompt.trim();
+
+  return (
+    <View style={styles.bottomInput}>
+      <View style={[styles.inputContainer, { flexDirection: 'row', alignItems: 'center' }]}> 
+        <TextInput
+          style={[styles.textInput, { flex: 1 }]}
+          value={prompt}
+          onChangeText={onPromptChange}
+          placeholder="Enter your prompt or search query..."
+          placeholderTextColor="#999"
+          multiline
+          maxLength={500}
+        />
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={onExtend}
+          disabled={loading}
+        >
+          <Text style={styles.actionButtonText}>✏️</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={[
+            styles.button, 
+            styles.getButton, 
+            isDisabled && styles.buttonDisabled
+          ]}
+          onPress={onGet}
+          disabled={isDisabled}
+        >
+          <Text style={[
+            styles.buttonText, 
+            isDisabled && styles.buttonTextDisabled
+          ]}>
+            Get
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.button, 
+            styles.storeButton, 
+            isDisabled && styles.buttonDisabled
+          ]}
+          onPress={onStore}
+          disabled={isDisabled}
+        >
+          <Text style={[
+            styles.buttonText, 
+            isDisabled && styles.buttonTextDisabled
+          ]}>
+            Store
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};

@@ -21,7 +21,6 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
 class User(BaseModel):
     email: str
     hashed_password: str
-    name: Optional[str] = None
     provider: str = "local"  # 'local', 'google', 'apple'
     user_id: str
 
@@ -42,7 +41,6 @@ class ModifyRequest(BaseModel):
 class SignupRequest(BaseModel):
     email: str
     password: str
-    name: Optional[str] = None
 
 class API:
     def __init__(self):
@@ -61,7 +59,7 @@ class API:
             import uuid
             user_id = str(uuid.uuid4())
             hashed_password = pwd_context.hash(request.password)
-            users_db[request.email] = User(email=request.email, hashed_password=hashed_password, name=request.name, provider="local", user_id=user_id)
+            users_db[request.email] = User(email=request.email, hashed_password=hashed_password, provider="local", user_id=user_id)
             return {"success": True, "message": "User registered"}
 
         @self.app.post("/login", response_model=Token)
@@ -187,6 +185,8 @@ class API:
             """Get data: embed query -> vector search"""
             try:
                 results = self.vector_db.search(request.query, user.user_id)
+                print(f"Found {len(results)} results for query: {request.query}")
+
                 content_list = []
                 if results:
                     for result in results:
@@ -194,6 +194,8 @@ class API:
                             content_list.append(result['content'])
                         elif isinstance(result, str):
                             content_list.append(result)
+
+                print(f"Found {len(content_list)} results for query: {request.query}")
                 return {
                     "success": True,
                     "query": request.query,
@@ -220,6 +222,21 @@ class API:
                     "message": str(e)
                 }
             
+        @self.app.post("/delete")
+        async def delete_data(request: ModifyRequest, user: User = Depends(get_current_user)):
+            """Delete stored data by ID"""
+            try:
+                self.vector_db.delete(user.user_id, request.id)
+                return {
+                    "success": True,
+                    "message": f"Data with ID {request.id} has been deleted.",
+                }
+            except Exception as e:
+                return {
+                    "success": False,
+                    "message": str(e)
+                }
+
         #---------------------------------------STATUS ROUTE---------------------------------------
         
         @self.app.get("/")
