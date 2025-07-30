@@ -233,10 +233,11 @@ export default function Index() {
       >
         <View style={styles.content}>
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Prompt Store</Text>
+          <View style={[styles.header, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}> 
+            <View style={{ width: 40 }} />
+            <Text style={[styles.title, { textAlign: 'center', flex: 1 }]}>Prompt Store</Text>
             <TouchableOpacity
-              style={{ position: 'absolute', right: 16, top: 0, bottom: 0, justifyContent: 'center', height: '100%' }}
+              style={{ width: 40, alignItems: 'flex-end', justifyContent: 'center' }}
               onPress={() => router.push('/settings')}
               accessibilityLabel="Settings"
             >
