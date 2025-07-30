@@ -22,6 +22,8 @@ interface Entry {
 
 export default function Index() {
   const [prompt, setPrompt] = useState("");
+  const [isPromptEditing, setIsPromptEditing] = useState(false);
+  const [editedPrompt, setEditedPrompt] = useState("");
   const [currentEntry, setCurrentEntry] = useState<Entry | null>(null);
   const [editedContent, setEditedContent] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -192,6 +194,18 @@ export default function Index() {
     setIsEditing(false);
   };
 
+  // Handler for opening prompt editor
+  const handleExtendPrompt = () => {
+    setEditedPrompt(prompt);
+    setIsPromptEditing(true);
+  };
+
+  // Handler for saving prompt edit
+  const handleSavePromptEdit = () => {
+    setPrompt(editedPrompt);
+    setIsPromptEditing(false);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -219,10 +233,11 @@ export default function Index() {
           onPromptChange={setPrompt}
           onGet={handleGet}
           onStore={handleStore}
+          onExtend={handleExtendPrompt}
         />
       </View>
 
-      {/* Edit Modal */}
+      {/* Edit Modal for Entry */}
       <EditModal
         visible={isEditing}
         editedContent={editedContent}
@@ -230,6 +245,16 @@ export default function Index() {
         onClose={handleCloseEditModal}
         onSave={handleSave}
         onContentChange={setEditedContent}
+      />
+
+      {/* Edit Modal for Prompt (Extend) */}
+      <EditModal
+        visible={isPromptEditing}
+        editedContent={editedPrompt}
+        loading={loading}
+        onClose={() => setIsPromptEditing(false)}
+        onSave={handleSavePromptEdit}
+        onContentChange={setEditedPrompt}
       />
     </SafeAreaView>
   );

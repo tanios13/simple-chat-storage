@@ -13,6 +13,7 @@ interface PromptInputProps {
   onPromptChange: (text: string) => void;
   onGet: () => void;
   onStore: () => void;
+  onExtend: () => void;
 }
 
 export const PromptInput: React.FC<PromptInputProps> = ({
@@ -21,14 +22,15 @@ export const PromptInput: React.FC<PromptInputProps> = ({
   onPromptChange,
   onGet,
   onStore,
+  onExtend,
 }) => {
   const isDisabled = loading || !prompt.trim();
 
   return (
     <View style={styles.bottomInput}>
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, { flexDirection: 'row', alignItems: 'center' }]}> 
         <TextInput
-          style={styles.textInput}
+          style={[styles.textInput, { flex: 1 }]}
           value={prompt}
           onChangeText={onPromptChange}
           placeholder="Enter your prompt or search query..."
@@ -36,6 +38,13 @@ export const PromptInput: React.FC<PromptInputProps> = ({
           multiline
           maxLength={500}
         />
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={onExtend}
+          disabled={loading}
+        >
+          <Text style={styles.actionButtonText}>✏️</Text>
+        </TouchableOpacity>
       </View>
       <View style={styles.buttonContainer}>
         <TouchableOpacity
