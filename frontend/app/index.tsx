@@ -5,6 +5,9 @@ const BASE_URL = "http://192.168.1.2:8000";
 const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjMyZTMwY2NiLTFlZjMtNDgyNS05NGQwLTBkYTQ3NzhiYzgwMyIsImV4cCI6MTc1Mzg3ODAwNy41NzU4NTI2fQ.G-rOsc4fFEFQbj435XXgfxq1N7RDPhdYvW_xWB078OQ";
 
 import React, { useState } from "react";
+import { TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import {
   Text,
   View,
@@ -232,6 +235,13 @@ export default function Index() {
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>Prompt Store</Text>
+            <TouchableOpacity
+              style={{ position: 'absolute', right: 16, top: 0, bottom: 0, justifyContent: 'center', height: '100%' }}
+              onPress={() => router.push('/settings')}
+              accessibilityLabel="Settings"
+            >
+              <Ionicons name="settings-outline" size={26} color="#007AFF" />
+            </TouchableOpacity>
           </View>
 
           {/* Main Content Area */}
