@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
-  StyleSheet,
   Platform,
   Alert,
 } from 'react-native';
@@ -12,7 +11,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme, ThemeMode } from '../contexts/ThemeContext';
+import { useTheme, ThemeMode } from './contexts/ThemeContext';
+import { styles } from './styles/AppStyles';
 
 interface SettingItem {
   id: string;
@@ -30,9 +30,6 @@ export default function SettingsScreen() {
   const [appearanceDropdown, setAppearanceDropdown] = useState(false);
   const [languageDropdown, setLanguageDropdown] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
-
-  // Create styles at the top of the component
-  const styles = createStyles(theme, isDark);
 
   const hapticFeedback = () => {
     if (Platform.OS === 'ios') {
@@ -231,28 +228,31 @@ export default function SettingsScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.settingsContainer, { backgroundColor: theme.background }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.settingsHeader, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
           <Ionicons name="chevron-back" size={24} color={theme.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Settings</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Settings</Text>
         <View style={styles.headerRight} />
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.settingsContent} showsVerticalScrollIndicator={false}>
         {/* Profile Header */}
-        <View style={styles.profileHeader}>
-          <View style={styles.avatarContainer}>
+        <View style={[styles.profileHeader, { backgroundColor: theme.surface }]}>
+          <View style={[
+            styles.avatarContainer, 
+            { backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD' }
+          ]}>
             <Ionicons name="person" size={40} color={theme.primary} />
           </View>
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>John Doe</Text>
-            <Text style={styles.profileEmail}>john.doe@example.com</Text>
+            <Text style={[styles.profileName, { color: theme.text }]}>John Doe</Text>
+            <Text style={[styles.profileEmail, { color: theme.textSecondary }]}>john.doe@example.com</Text>
           </View>
           <TouchableOpacity 
-            style={styles.editButton}
+            style={[styles.editButton, { backgroundColor: theme.primary }]}
             onPress={() => showComingSoon('Profile editing')}
           >
             <Text style={styles.editButtonText}>Edit</Text>
@@ -311,149 +311,3 @@ export default function SettingsScreen() {
     </SafeAreaView>
   );
 }
-
-const createStyles = (theme: any, isDark: boolean) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: theme.surface,
-    borderBottomWidth: 0.5,
-    borderBottomColor: theme.border,
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: theme.text,
-  },
-  headerRight: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  profileHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.surface,
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    marginBottom: 32,
-  },
-  avatarContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  profileInfo: {
-    flex: 1,
-  },
-  profileName: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: theme.text,
-    marginBottom: 4,
-  },
-  profileEmail: {
-    fontSize: 16,
-    color: theme.textSecondary,
-  },
-  editButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: theme.primary,
-  },
-  editButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  section: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-    marginHorizontal: 20,
-  },
-  sectionContent: {
-    marginHorizontal: 16,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 0.5,
-  },
-  firstItem: {
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-  },
-  lastItem: {
-    borderBottomWidth: 0,
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
-  },
-  settingItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  settingItemRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  settingItemText: {
-    flex: 1,
-  },
-  settingItemTitle: {
-    fontSize: 17,
-    fontWeight: '400',
-    marginBottom: 2,
-  },
-  settingItemSubtitle: {
-    fontSize: 15,
-  },
-  themeIndicator: {
-    marginRight: 4,
-  },
-  appInfo: {
-    alignItems: 'center',
-    paddingVertical: 32,
-    paddingBottom: 50,
-  },
-  appInfoText: {
-    fontSize: 14,
-    marginBottom: 4,
-  },
-});

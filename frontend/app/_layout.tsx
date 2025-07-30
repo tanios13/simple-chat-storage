@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThemeProvider } from '../contexts/ThemeContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { Stack } from "expo-router";
 
 export default function RootLayout() {
