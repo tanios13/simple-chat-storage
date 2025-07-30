@@ -75,7 +75,7 @@ class LLMService:
         enhanced_text = self.text_model.generate(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
-                max_length=150
+                max_length=len(text) + 100
         )
 
         return enhanced_text.strip()
