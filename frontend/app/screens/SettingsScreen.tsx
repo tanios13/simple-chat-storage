@@ -6,6 +6,8 @@ import {
   ScrollView,
   Platform,
   Alert,
+  Modal,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,11 +28,17 @@ interface SettingItem {
   rightElement?: React.ReactNode;
 }
 
+interface DropdownOption {
+  id: string;
+  label: string;
+  icon?: keyof typeof Ionicons.glyphMap;
+  value: any;
+}
+
 export default function SettingsScreen() {
   const { theme, themeMode, setThemeMode, isDark } = useTheme();
   const { user, logout } = useAuth();
-  const [appearanceDropdown, setAppearanceDropdown] = useState(false);
-  const [languageDropdown, setLanguageDropdown] = useState(false);
+  const [dropdownType, setDropdownType] = useState<'appearance' | 'language' | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
 
   const hapticFeedback = () => {
@@ -68,16 +76,17 @@ export default function SettingsScreen() {
   };
 
   const modes: ThemeMode[] = ['system', 'light', 'dark'];
-  const handleThemeChange = (mode?: ThemeMode) => {
+
+  const handleThemeChange = (mode: ThemeMode) => {
     hapticFeedback();
-    if (mode) {
-      setThemeMode(mode);
-    } else {
-      const currentIndex = modes.indexOf(themeMode);
-      const nextIndex = (currentIndex + 1) % modes.length;
-      setThemeMode(modes[nextIndex]);
-    }
-    setAppearanceDropdown(false);
+    setThemeMode(mode);
+    setDropdownType(null);
+  };
+
+  const handleLanguageChange = (language: string) => {
+    hapticFeedback();
+    setSelectedLanguage(language);
+    setDropdownType(null);
   };
 
   const getThemeDisplayText = () => {
@@ -89,78 +98,130 @@ export default function SettingsScreen() {
     }
   };
 
+  const appearanceOptions: DropdownOption[] = [
+    { id: 'system', label: 'System', icon: 'phone-portrait-outline', value: 'system' },
+    { id: 'light', label: 'Light', icon: 'sunny', value: 'light' },
+    { id: 'dark', label: 'Dark', icon: 'moon', value: 'dark' },
+  ];
+
+  const languageOptions: DropdownOption[] = [
+    { id: 'en', label: 'English', icon: 'language-outline', value: 'English' },
+    { id: 'es', label: 'Español', icon: 'language-outline', value: 'Español' },
+    { id: 'fr', label: 'Français', icon: 'language-outline', value: 'Français' },
+    { id: 'de', label: 'Deutsch', icon: 'language-outline', value: 'Deutsch' },
+    { id: 'zh', label: '中文', icon: 'language-outline', value: '中文' },
+  ];
+
+  const renderDropdown = () => {
+    if (!dropdownType) return null;
+
+    const options = dropdownType === 'appearance' ? appearanceOptions : languageOptions;
+    const currentValue = dropdownType === 'appearance' ? themeMode : selectedLanguage;
+    const title = dropdownType === 'appearance' ? 'Appearance' : 'Language';
+
+    return (
+      <Modal
+        visible={!!dropdownType}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDropdownType(null)}
+      >
+        <TouchableOpacity 
+          style={styles.dropdownOverlay}
+          activeOpacity={1}
+          onPress={() => setDropdownType(null)}
+        >
+          <View style={[styles.dropdownContainer, { backgroundColor: theme.surface }]}>
+            {/* Header */}
+            <View style={[styles.dropdownHeader, { borderBottomColor: theme.border }]}>
+              <Text style={[styles.dropdownTitle, { color: theme.text }]}>{title}</Text>
+            </View>
+
+            {/* Options */}
+            <ScrollView style={styles.dropdownScrollView} showsVerticalScrollIndicator={false}>
+              {options.map((option, index) => (
+                <TouchableOpacity
+                  key={option.id}
+                  style={[
+                    styles.dropdownOption,
+                    { borderBottomColor: theme.border },
+                    index === options.length - 1 && styles.dropdownOptionLast,
+                  ]}
+                  onPress={() => {
+                    if (dropdownType === 'appearance') {
+                      handleThemeChange(option.value as ThemeMode);
+                    } else {
+                      handleLanguageChange(option.value);
+                    }
+                  }}
+                >
+                  <Ionicons
+                    name={currentValue === option.value ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={20}
+                    color={theme.primary}
+                    style={styles.dropdownOptionIcon}
+                  />
+                  {option.icon && (
+                    <Ionicons
+                      name={option.icon}
+                      size={18}
+                      color={theme.textSecondary}
+                      style={styles.dropdownOptionIcon}
+                    />
+                  )}
+                  <Text style={[styles.dropdownOptionText, { color: theme.text }]}>
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            {/* Footer */}
+            <View style={[styles.dropdownFooter, { borderTopColor: theme.border }]}>
+              <TouchableOpacity
+                style={styles.dropdownCancelButton}
+                onPress={() => setDropdownType(null)}
+              >
+                <Text style={[styles.dropdownCancelText, { color: theme.primary }]}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    );
+  };
+
   const renderSettingSection = (title: string, items: SettingItem[]) => (
     <View style={styles.section}>
       <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{title}</Text>
       <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
         {items.map((item, index) => (
-          <View key={item.id}>
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: theme.border },
-                index === 0 && styles.firstItem,
-                index === items.length - 1 && styles.lastItem,
-              ]}
-              onPress={item.onPress}
-            >
-              <View style={styles.settingItemLeft}>
-                <View style={[styles.iconContainer, { backgroundColor: item.backgroundColor }]}>
-                  <Ionicons name={item.icon} size={22} color={item.iconColor} />
-                </View>
-                <View style={styles.settingItemText}>
-                  <Text style={[styles.settingItemTitle, { color: theme.text }]}>{item.title}</Text>
-                  {item.subtitle && (
-                    <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>{item.subtitle}</Text>
-                  )}
-                </View>
+          <TouchableOpacity
+            key={item.id}
+            style={[
+              styles.settingItem,
+              { borderBottomColor: theme.border },
+              index === 0 && styles.firstItem,
+              index === items.length - 1 && styles.lastItem,
+            ]}
+            onPress={item.onPress}
+          >
+            <View style={styles.settingItemLeft}>
+              <View style={[styles.iconContainer, { backgroundColor: item.backgroundColor }]}>
+                <Ionicons name={item.icon} size={22} color={item.iconColor} />
               </View>
-              <View style={styles.settingItemRight}>
-                {item.rightElement}
-                <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
+              <View style={styles.settingItemText}>
+                <Text style={[styles.settingItemTitle, { color: theme.text }]}>{item.title}</Text>
+                {item.subtitle && (
+                  <Text style={[styles.settingItemSubtitle, { color: theme.textSecondary }]}>{item.subtitle}</Text>
+                )}
               </View>
-            </TouchableOpacity>
-            {/* Appearance Dropdown */}
-            {item.id === 'appearance' && appearanceDropdown && (
-              <View style={{ backgroundColor: theme.surface, paddingLeft: 60, paddingBottom: 8 }}>
-                {modes.map((mode) => (
-                  <TouchableOpacity
-                    key={mode}
-                    style={{ paddingVertical: 8, flexDirection: 'row', alignItems: 'center' }}
-                    onPress={() => handleThemeChange(mode)}
-                  >
-                    <Ionicons
-                      name={themeMode === mode ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={18}
-                      color={theme.primary}
-                      style={{ marginRight: 8 }}
-                    />
-                    <Text style={{ color: theme.text }}>{mode.charAt(0).toUpperCase() + mode.slice(1)}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-            {/* Language Dropdown */}
-            {item.id === 'language' && languageDropdown && (
-              <View style={{ backgroundColor: theme.surface, paddingLeft: 60, paddingBottom: 8 }}>
-                <TouchableOpacity
-                  style={{ paddingVertical: 8, flexDirection: 'row', alignItems: 'center' }}
-                  onPress={() => {
-                    setSelectedLanguage('English');
-                    setLanguageDropdown(false);
-                  }}
-                >
-                  <Ionicons
-                    name={selectedLanguage === 'English' ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={18}
-                    color={theme.primary}
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text style={{ color: theme.text }}>English</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
+            </View>
+            <View style={styles.settingItemRight}>
+              {item.rightElement}
+              <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
+            </View>
+          </TouchableOpacity>
         ))}
       </View>
     </View>
@@ -225,7 +286,7 @@ export default function SettingsScreen() {
       icon: 'color-palette-outline',
       iconColor: '#AF52DE',
       backgroundColor: isDark ? 'rgba(175, 82, 222, 0.2)' : '#F3E5F5',
-      onPress: () => setAppearanceDropdown((prev) => !prev),
+      onPress: () => setDropdownType('appearance'),
       rightElement: (
         <View style={styles.themeIndicator}>
           <Ionicons 
@@ -243,7 +304,7 @@ export default function SettingsScreen() {
       icon: 'language-outline',
       iconColor: theme.primary,
       backgroundColor: isDark ? 'rgba(10, 132, 255, 0.2)' : '#E3F2FD',
-      onPress: () => setLanguageDropdown((prev) => !prev),
+      onPress: () => setDropdownType('language'),
     },
   ];
 
@@ -347,6 +408,9 @@ export default function SettingsScreen() {
           <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>© 2024 Chat Assistant</Text>
         </View>
       </ScrollView>
+
+      {/* Enhanced Dropdown Modal */}
+      {renderDropdown()}
     </SafeAreaView>
   );
 }

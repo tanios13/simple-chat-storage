@@ -388,6 +388,74 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
+  // Enhanced Dropdown Styles
+  dropdownOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    zIndex: 1000,
+  },
+  dropdownContainer: {
+    position: 'absolute',
+    top: '35%',
+    left: 20,
+    right: 20,
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 15,
+    maxHeight: 300,
+    overflow: 'hidden',
+  },
+  dropdownHeader: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+  },
+  dropdownTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  dropdownScrollView: {
+    maxHeight: 200,
+  },
+  dropdownOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 0.5,
+  },
+  dropdownOptionLast: {
+    borderBottomWidth: 0,
+  },
+  dropdownOptionIcon: {
+    marginRight: 12,
+  },
+  dropdownOptionText: {
+    fontSize: 16,
+    flex: 1,
+  },
+  dropdownFooter: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+  },
+  dropdownCancelButton: {
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  dropdownCancelText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
   // Login Screen Styles
   loginContainer: {
     flex: 1,
@@ -473,5 +541,217 @@ export const styles = StyleSheet.create({
   toggleButton: {
     fontSize: 16,
     fontWeight: '600',
+  },
+
+  // Additional Login Screen Styles from Component
+  loginScreenContainer: {
+    flex: 1,
+  },
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  scrollViewContent: {
+    flexGrow: 1,
+  },
+  
+  // Animated Text Section
+  animatedTextContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+  },
+  animatedTextWrapper: {
+    alignItems: 'center',
+  },
+  animatedTextRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 80,
+  },
+  animatedText: {
+    fontSize: 32,
+    fontWeight: '300',
+    textAlign: 'center',
+    lineHeight: 42,
+    letterSpacing: 0.5,
+  },
+  animatedCursor: {
+    fontSize: 32,
+    fontWeight: '300',
+    marginLeft: 2,
+  },
+  animatedSubtitle: {
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 20,
+    opacity: 0.7,
+    fontWeight: '400',
+  },
+
+  // Login Section
+  loginSection: {
+    flex: 1,
+    paddingHorizontal: 32,
+    paddingBottom: 40,
+  },
+  loginMainOptions: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  
+  // Primary Login Button
+  primaryLoginButton: {
+    borderRadius: 16,
+    paddingVertical: 18,
+    marginBottom: 16,
+    alignItems: 'center',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  primaryLoginButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+
+  // Secondary Sign Up Button
+  secondarySignUpButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 2,
+    borderRadius: 16,
+    paddingVertical: 18,
+    marginBottom: 24,
+    alignItems: 'center',
+  },
+  secondarySignUpButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+
+  // Terms Text
+  termsText: {
+    textAlign: 'center',
+    fontSize: 12,
+    lineHeight: 16,
+    opacity: 0.8,
+  },
+
+  // Form Container
+  loginFormContainer: {
+    flex: 1,
+  },
+  
+  // Back Button
+  formBackButton: {
+    marginBottom: 24,
+    alignSelf: 'flex-start',
+    padding: 8,
+    borderRadius: 12,
+  },
+
+  // Form Header
+  formHeader: {
+    marginBottom: 32,
+  },
+  formHeaderTitle: {
+    fontSize: 28,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  formHeaderSubtitle: {
+    fontSize: 16,
+    opacity: 0.8,
+  },
+
+  // Form Fields
+  formFieldContainer: {
+    marginBottom: 20,
+  },
+  formFieldLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+    marginBottom: 8,
+  },
+  formInputWrapper: {
+    borderWidth: 1,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+  },
+  formInputIcon: {
+    marginRight: 12,
+  },
+  formTextInput: {
+    flex: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    fontSize: 16,
+  },
+  passwordVisibilityToggle: {
+    padding: 4,
+  },
+
+  // Submit Button
+  formSubmitButton: {
+    borderRadius: 16,
+    paddingVertical: 18,
+    alignItems: 'center',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+    marginBottom: 24,
+  },
+  formSubmitButtonDisabled: {
+    opacity: 0.6,
+  },
+  formSubmitButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+
+  // Toggle Mode
+  formToggleContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  formToggleText: {
+    fontSize: 14,
+  },
+  formToggleButton: {
+    padding: 4,
+    marginLeft: 4,
+  },
+  formToggleButtonText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+
+  // Social Auth Buttons (for future use)
+  socialAuthContainer: {
+    marginTop: 24,
+    gap: 12,
+  },
+  socialAuthButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  socialAuthButtonText: {
+    fontSize: 16,
+    fontWeight: '500',
+    marginLeft: 8,
   },
 });

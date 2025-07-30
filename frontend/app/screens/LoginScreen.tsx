@@ -282,67 +282,57 @@ export default function LoginScreen() {
   const screenHeight = Dimensions.get('window').height;
 
   return (
-    <SafeAreaView style={[{ flex: 1, backgroundColor: theme.background }]}> 
+    <SafeAreaView style={[styles.loginScreenContainer, { backgroundColor: theme.background }]}> 
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.keyboardAvoidingView}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
       >
         <ScrollView 
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={styles.scrollViewContent}
           showsVerticalScrollIndicator={false}
         >
           {/* Animated Text Section - Only show when no form is selected */}
           {showForm === null && (
             <Animated.View 
               style={[
+                styles.animatedTextContainer,
                 {
                   height: screenHeight * 0.55,
-                  justifyContent: 'center',
-                  alignItems: 'center',
                   backgroundColor: theme.background,
-                  paddingHorizontal: 40,
                 },
                 { transform: [{ scale: scaleAnim }] }
               ]}
             >
-              <View style={{ alignItems: 'center' }}>
+              <View style={styles.animatedTextWrapper}>
                 {/* Animated Text with Cursor */}
-                <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 80 }}>
+                <View style={styles.animatedTextRow}>
                   <Text 
-                    style={{ 
-                      fontSize: 32, 
-                      fontWeight: '300', 
-                      color: theme.text,
-                      textAlign: 'center',
-                      lineHeight: 42,
-                      letterSpacing: 0.5,
-                    }}
+                    style={[
+                      styles.animatedText,
+                      { color: theme.text }
+                    ]}
                   >
                     Let's {currentText}
                   </Text>
                   <Animated.Text 
-                    style={{ 
-                      fontSize: 32, 
-                      fontWeight: '300', 
-                      color: theme.text,
-                      opacity: cursorOpacity,
-                      marginLeft: 2,
-                    }}
+                    style={[
+                      styles.animatedCursor,
+                      { 
+                        color: theme.text,
+                        opacity: cursorOpacity,
+                      }
+                    ]}
                   >
                     |
                   </Animated.Text>
                 </View>
                 
                 {/* Subtle subtitle */}
-                <Text style={{
-                  fontSize: 16,
-                  color: theme.textSecondary,
-                  textAlign: 'center',
-                  marginTop: 20,
-                  opacity: 0.7,
-                  fontWeight: '400',
-                }}>
+                <Text style={[
+                  styles.animatedSubtitle,
+                  { color: theme.textSecondary }
+                ]}>
                   Your thoughts, reimagined
                 </Text>
               </View>
@@ -350,40 +340,26 @@ export default function LoginScreen() {
           )}
 
           {/* Login/Signup Section */}
-          <View style={{
-            flex: 1,
-            paddingHorizontal: 32,
-            paddingTop: showForm === null ? 20 : 60,
-            paddingBottom: 40,
-          }}>
+          <View style={[
+            styles.loginSection,
+            { paddingTop: showForm === null ? 20 : 60 }
+          ]}>
             {/* Main Options or Form */}
             {showForm === null ? (
-              <View style={{ flex: 1, justifyContent: 'center' }}>
+              <View style={styles.loginMainOptions}>
                 {/* Log In Button */}
                 <TouchableOpacity
                   style={[
+                    styles.primaryLoginButton,
                     {
                       backgroundColor: theme.primary,
-                      borderRadius: 16,
-                      paddingVertical: 18,
-                      marginBottom: 16,
-                      alignItems: 'center',
                       shadowColor: theme.primary,
-                      shadowOffset: { width: 0, height: 4 },
-                      shadowOpacity: 0.3,
-                      shadowRadius: 8,
-                      elevation: 8,
                     }
                   ]}
                   onPress={() => { setShowForm('login'); setIsSignup(false); }}
                   disabled={loading}
                 >
-                  <Text style={{ 
-                    color: 'white', 
-                    fontSize: 16, 
-                    fontWeight: '600',
-                    letterSpacing: 0.5,
-                  }}>
+                  <Text style={styles.primaryLoginButtonText}>
                     Log In
                   </Text>
                 </TouchableOpacity>
@@ -391,51 +367,36 @@ export default function LoginScreen() {
                 {/* Sign Up Button */}
                 <TouchableOpacity
                   style={[
-                    {
-                      backgroundColor: 'transparent',
-                      borderColor: theme.primary,
-                      borderWidth: 2,
-                      borderRadius: 16,
-                      paddingVertical: 18,
-                      marginBottom: 24,
-                      alignItems: 'center',
-                    }
+                    styles.secondarySignUpButton,
+                    { borderColor: theme.primary }
                   ]}
                   onPress={() => { setShowForm('signup'); setIsSignup(true); }}
                   disabled={loading}
                 >
-                  <Text style={{ 
-                    color: theme.primary, 
-                    fontSize: 16, 
-                    fontWeight: '600',
-                    letterSpacing: 0.5,
-                  }}>
+                  <Text style={[
+                    styles.secondarySignUpButtonText,
+                    { color: theme.primary }
+                  ]}>
                     Sign Up
                   </Text>
                 </TouchableOpacity>
 
                 {/* Terms */}
-                <Text style={{
-                  textAlign: 'center',
-                  fontSize: 12,
-                  color: theme.textSecondary,
-                  lineHeight: 16,
-                  opacity: 0.8,
-                }}>
+                <Text style={[
+                  styles.termsText,
+                  { color: theme.textSecondary }
+                ]}>
                   By continuing, you agree to our Terms of Service{'\n'}and Privacy Policy
                 </Text>
               </View>
             ) : (
-              <View style={{ flex: 1 }}>
+              <View style={styles.loginFormContainer}>
                 {/* Back Button */}
                 <TouchableOpacity
-                  style={{ 
-                    marginBottom: 24, 
-                    alignSelf: 'flex-start',
-                    padding: 8,
-                    borderRadius: 12,
-                    backgroundColor: theme.inputBackground,
-                  }}
+                  style={[
+                    styles.formBackButton,
+                    { backgroundColor: theme.inputBackground }
+                  ]}
                   onPress={() => setShowForm(null)}
                   disabled={loading}
                 >
@@ -443,56 +404,48 @@ export default function LoginScreen() {
                 </TouchableOpacity>
 
                 {/* Form Header */}
-                <View style={{ marginBottom: 32 }}>
-                  <Text style={{ 
-                    fontSize: 28, 
-                    fontWeight: '600', 
-                    color: theme.text,
-                    marginBottom: 8,
-                  }}>
+                <View style={styles.formHeader}>
+                  <Text style={[
+                    styles.formHeaderTitle,
+                    { color: theme.text }
+                  ]}>
                     {isSignup ? 'Create Account' : 'Welcome Back'}
                   </Text>
-                  <Text style={{ 
-                    fontSize: 16, 
-                    color: theme.textSecondary,
-                    opacity: 0.8,
-                  }}>
+                  <Text style={[
+                    styles.formHeaderSubtitle,
+                    { color: theme.textSecondary }
+                  ]}>
                     {isSignup ? 'Sign up to get started' : 'Sign in to continue'}
                   </Text>
                 </View>
                 
                 {/* Form */}
-                <View style={{ flex: 1 }}>
-                  <View style={{ marginBottom: 20 }}>
-                    <Text style={{ 
-                      fontSize: 14, 
-                      fontWeight: '500', 
-                      color: theme.text,
-                      marginBottom: 8,
-                    }}>
+                <View style={styles.loginFormContainer}>
+                  <View style={styles.formFieldContainer}>
+                    <Text style={[
+                      styles.formFieldLabel,
+                      { color: theme.text }
+                    ]}>
                       Email
                     </Text>
                     <View style={[
+                      styles.formInputWrapper,
                       {
                         backgroundColor: theme.inputBackground,
                         borderColor: theme.border,
-                        borderWidth: 1,
-                        borderRadius: 12,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        paddingHorizontal: 16,
-                        paddingVertical: 4,
                       }
                     ]}> 
-                      <Ionicons name="mail-outline" size={20} color={theme.textSecondary} />
+                      <Ionicons 
+                        name="mail-outline" 
+                        size={20} 
+                        color={theme.textSecondary}
+                        style={styles.formInputIcon}
+                      />
                       <TextInput
-                        style={{
-                          flex: 1,
-                          paddingVertical: 16,
-                          paddingHorizontal: 12,
-                          fontSize: 16,
-                          color: theme.text,
-                        }}
+                        style={[
+                          styles.formTextInput,
+                          { color: theme.text }
+                        ]}
                         value={formData.email}
                         onChangeText={(text) => setFormData({ ...formData, email: text })}
                         placeholder="Enter your email"
@@ -505,36 +458,31 @@ export default function LoginScreen() {
                     </View>
                   </View>
 
-                  <View style={{ marginBottom: 32 }}>
-                    <Text style={{ 
-                      fontSize: 14, 
-                      fontWeight: '500', 
-                      color: theme.text,
-                      marginBottom: 8,
-                    }}>
+                  <View style={styles.formFieldContainer}>
+                    <Text style={[
+                      styles.formFieldLabel,
+                      { color: theme.text }
+                    ]}>
                       Password
                     </Text>
                     <View style={[
+                      styles.formInputWrapper,
                       {
                         backgroundColor: theme.inputBackground,
                         borderColor: theme.border,
-                        borderWidth: 1,
-                        borderRadius: 12,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        paddingHorizontal: 16,
-                        paddingVertical: 4,
                       }
                     ]}> 
-                      <Ionicons name="lock-closed-outline" size={20} color={theme.textSecondary} />
+                      <Ionicons 
+                        name="lock-closed-outline" 
+                        size={20} 
+                        color={theme.textSecondary}
+                        style={styles.formInputIcon}
+                      />
                       <TextInput
-                        style={{
-                          flex: 1,
-                          paddingVertical: 16,
-                          paddingHorizontal: 12,
-                          fontSize: 16,
-                          color: theme.text,
-                        }}
+                        style={[
+                          styles.formTextInput,
+                          { color: theme.text }
+                        ]}
                         value={formData.password}
                         onChangeText={(text) => setFormData({ ...formData, password: text })}
                         placeholder="Enter your password"
@@ -546,7 +494,7 @@ export default function LoginScreen() {
                       />
                       <TouchableOpacity
                         onPress={togglePasswordVisibility}
-                        style={{ padding: 4 }}
+                        style={styles.passwordVisibilityToggle}
                         disabled={loading}
                       >
                         <Ionicons 
@@ -560,22 +508,15 @@ export default function LoginScreen() {
 
                   <TouchableOpacity
                     style={[
+                      styles.formSubmitButton,
                       {
                         backgroundColor: theme.primary,
-                        borderRadius: 16,
-                        paddingVertical: 18,
-                        alignItems: 'center',
                         shadowColor: theme.primary,
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowOpacity: 0.3,
-                        shadowRadius: 8,
-                        elevation: 8,
-                        marginBottom: 24,
                       },
-                      (!isFormValid || loading) && { 
-                        backgroundColor: theme.textSecondary,
-                        opacity: 0.6,
-                      }
+                      (!isFormValid || loading) && [
+                        styles.formSubmitButtonDisabled,
+                        { backgroundColor: theme.textSecondary }
+                      ]
                     ]}
                     onPress={handleSubmit}
                     disabled={!isFormValid || loading}
@@ -583,24 +524,18 @@ export default function LoginScreen() {
                     {loading ? (
                       <ActivityIndicator color="white" size="small" />
                     ) : (
-                      <Text style={{ 
-                        color: 'white', 
-                        fontSize: 16, 
-                        fontWeight: '600',
-                        letterSpacing: 0.5,
-                      }}>
+                      <Text style={styles.formSubmitButtonText}>
                         {isSignup ? 'Create Account' : 'Sign In'}
                       </Text>
                     )}
                   </TouchableOpacity>
 
                   {/* Toggle Mode */}
-                  <View style={{ 
-                    flexDirection: 'row', 
-                    justifyContent: 'center', 
-                    alignItems: 'center',
-                  }}>
-                    <Text style={{ color: theme.textSecondary, fontSize: 14 }}> 
+                  <View style={styles.formToggleContainer}>
+                    <Text style={[
+                      styles.formToggleText,
+                      { color: theme.textSecondary }
+                    ]}> 
                       {isSignup ? 'Already have an account?' : "Don't have an account?"}
                     </Text>
                     <TouchableOpacity 
@@ -610,9 +545,12 @@ export default function LoginScreen() {
                         setFormData({ email: '', password: '' }); 
                       }} 
                       disabled={loading}
-                      style={{ padding: 4, marginLeft: 4 }}
+                      style={styles.formToggleButton}
                     >
-                      <Text style={{ color: theme.primary, fontSize: 14, fontWeight: '500' }}> 
+                      <Text style={[
+                        styles.formToggleButtonText,
+                        { color: theme.primary }
+                      ]}> 
                         {isSignup ? 'Log In' : 'Sign Up'}
                       </Text>
                     </TouchableOpacity>
