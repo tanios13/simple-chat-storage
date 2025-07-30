@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { createStyles } from '../styles/ComponentsStyles';
 import { useTheme } from '../contexts/ThemeContext';
+import { Feather } from '@expo/vector-icons';
 
 export interface PromptInputProps {
   prompt: string;
@@ -37,7 +38,7 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
           style={[styles.textInput, { flex: 1 }]}
           value={prompt}
           onChangeText={onPromptChange}
-          placeholder="Enter your prompt or search query..."
+          placeholder="Enter your notes or search query..."
           placeholderTextColor="#999"
           multiline
           maxLength={500}
@@ -47,7 +48,7 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
           onPress={onExtend}
           disabled={loading}
         >
-          <Text style={styles.actionButtonText}>✏️</Text>
+          <Feather name="edit-2" size={24} color={theme.primary} />
         </TouchableOpacity>
       </View>
       <View style={styles.buttonContainer}>

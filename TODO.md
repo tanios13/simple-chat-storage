@@ -1,4 +1,2 @@
 - Add token limit
-- Adapt color theme to all app
-- Fix scrolling list for language and theme
 - Add delete account

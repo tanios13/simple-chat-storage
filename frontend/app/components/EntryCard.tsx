@@ -8,6 +8,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../contexts/ThemeContext';
 import { createStyles } from '../styles/ComponentsStyles';
+import { Feather } from '@expo/vector-icons';
 
 interface Entry {
   id: string;
@@ -69,21 +70,21 @@ export const EntryCard: React.FC<EntryCardProps> = ({
             onPress={handleEdit}
             disabled={loading}
           >
-            <Text style={styles.actionButtonText}>✏️</Text>
+            <Feather name="edit-2" size={20} color={theme.primary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={handleDeleteLocal}
             disabled={loading}
           >
-            <Text style={styles.actionButtonText}>✕</Text>
+            <Feather name="x" size={20} color={theme.warning} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={handleDeleteFromDB}
             disabled={loading}
           >
-            <Text style={styles.actionButtonText}>🗑️</Text>
+            <Feather name="trash-2" size={20} color={theme.error} />
           </TouchableOpacity>
         </View>
       </View>
