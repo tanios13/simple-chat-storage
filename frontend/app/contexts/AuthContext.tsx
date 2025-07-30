@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
+import { apiLogin, apiSignup } from '../utils/api';
 
 interface User {
   email: string;
@@ -28,7 +29,6 @@ export const useAuth = () => {
   return context;
 };
 
-const BASE_URL = "http://192.168.1.2:8000"; // Same as your main app
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -63,34 +63,19 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async (email: string, password: string): Promise<true | string> => {
     try {
-      const formData = new FormData();
-      formData.append('username', email);
-      formData.append('password', password);
-
-      const response = await fetch(`${BASE_URL}/login`, {
-        method: 'POST',
-        body: formData,
-      });
-
+      const response = await apiLogin(email, password);
       const data = await response.json();
-
       if (response.ok && data.access_token) {
         const userInfo: User = {
           email: email,
           user_id: extractUserIdFromToken(data.access_token),
-          provider: 'local'
+          provider: 'local',
         };
-
         setToken(data.access_token);
         setUser(userInfo);
-
-        // Store in AsyncStorage
         await AsyncStorage.setItem('auth_token', data.access_token);
         await AsyncStorage.setItem('auth_user', JSON.stringify(userInfo));
-
-        // Reset navigation to main screen after successful login
         router.replace('/');
-
         return true;
       } else {
         return data.detail || 'Invalid email or password.';
@@ -106,19 +91,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const signup = async (email: string, password: string): Promise<true | string> => {
     try {
-      const response = await fetch(`${BASE_URL}/signup`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
-      });
-
+      const response = await apiSignup(email, password);
       const data = await response.json();
-
       if (response.ok && data.success) {
         // After successful signup, automatically log in
         const loginResult = await login(email, password);
