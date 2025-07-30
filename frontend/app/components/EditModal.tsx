@@ -5,6 +5,10 @@ import {
   TextInput,
   TouchableOpacity,
   Modal,
+  Platform,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../styles/AppStyles';
@@ -33,33 +37,43 @@ export const EditModal: React.FC<EditModalProps> = ({
       presentationStyle="pageSheet"
     >
       <SafeAreaView style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity
-            onPress={onClose}
-            style={styles.modalButton}
-          >
-            <Text style={styles.modalButtonText}>Cancel</Text>
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>Edit Entry</Text>
-          <TouchableOpacity
-            onPress={onSave}
-            style={styles.modalButton}
-            disabled={loading}
-          >
-            <Text style={[styles.modalButtonText, styles.saveButtonText]}>Save</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.modalContent}>
-          <TextInput
-            style={styles.editInput}
-            value={editedContent}
-            onChangeText={onContentChange}
-            multiline
-            autoFocus
-            placeholder="Enter content..."
-            placeholderTextColor="#999"
-          />
-        </View>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 40}
+        >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.modalHeader}>
+                <TouchableOpacity
+                  onPress={onClose}
+                  style={styles.modalButton}
+                >
+                  <Text style={styles.modalButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <Text style={styles.modalTitle}>Edit Entry</Text>
+                <TouchableOpacity
+                  onPress={onSave}
+                  style={styles.modalButton}
+                  disabled={loading}
+                >
+                  <Text style={[styles.modalButtonText, styles.saveButtonText]}>Save</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.modalContent}>
+                <TextInput
+                  style={styles.editInput}
+                  value={editedContent}
+                  onChangeText={onContentChange}
+                  multiline
+                  autoFocus
+                  placeholder="Enter content..."
+                  placeholderTextColor="#999"
+                />
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
   );
