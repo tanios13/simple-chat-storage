@@ -7,6 +7,7 @@ from src.embeddings.sentence_transformers import SentenceTransformersEmbedding
 from src.services.llm_service import LLMService
 
 class VectorService:
+
     def __init__(self):
         self.client = chromadb.PersistentClient(path="./data/chroma_db")
         self.embedding_model = SentenceTransformersEmbedding()
@@ -66,7 +67,6 @@ class VectorService:
         # Apply the final limit after filtering
         return filtered_results[:limit]
     
-
     def modify(self, content: str, user_id: str, doc_id: str) -> bool:
         """
         Modify the content of a stored document by its id for a user
@@ -86,6 +86,17 @@ class VectorService:
             ids=[doc_id]
         )
         return True
+    
+    def delete(self, user_id: str, doc_id: str) -> bool:
+        """
+        Delete a stored document by its id for a user
+        """
+        collection = self.client.get_or_create_collection(name=f"chat_data_{user_id}")
+        try:
+            collection.delete(ids=[doc_id])
+            return True
+        except Exception:
+            return False
 
     def clear_all(self, user_id: str):
         """

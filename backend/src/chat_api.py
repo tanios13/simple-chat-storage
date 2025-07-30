@@ -224,6 +224,21 @@ class API:
                     "message": str(e)
                 }
             
+        @self.app.post("/delete")
+        async def delete_data(request: ModifyRequest, user: User = Depends(get_current_user)):
+            """Delete stored data by ID"""
+            try:
+                self.vector_db.delete(user.user_id, request.id)
+                return {
+                    "success": True,
+                    "message": f"Data with ID {request.id} has been deleted.",
+                }
+            except Exception as e:
+                return {
+                    "success": False,
+                    "message": str(e)
+                }
+
         #---------------------------------------STATUS ROUTE---------------------------------------
         
         @self.app.get("/")

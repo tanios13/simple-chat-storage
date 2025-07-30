@@ -2,7 +2,7 @@
 // Set your backend IP address here
 const BASE_URL = "http://192.168.1.2:8000";
 // Hardcoded JWT token for testing
-const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjI0MzU0OGY0LTAyN2UtNGZjMy04ZjI2LWZiODBjYTE5NzE2YSIsImV4cCI6MTc1Mzg3NjIzMC4yNTgzNjY4fQ.ZZO-ytEIub44bEjPmUOzpe6lelwUDM3Rbc6IDq8D3-U";
+const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjMyZTMwY2NiLTFlZjMtNDgyNS05NGQwLTBkYTQ3NzhiYzgwMyIsImV4cCI6MTc1Mzg3ODAwNy41NzU4NTI2fQ.G-rOsc4fFEFQbj435XXgfxq1N7RDPhdYvW_xWB078OQ";
 
 import React, { useState } from "react";
 import {
@@ -164,8 +164,8 @@ export default function Index() {
 
   const handleDeleteFromDB = (entryToDelete: Entry) => {
     Alert.alert(
-      "Delete from Database",
-      "Are you sure you want to permanently delete this entry?",
+      "Permanently Delete",
+      "Are you sure you want to permanently delete this note?",
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -175,10 +175,21 @@ export default function Index() {
             hapticFeedback();
             setLoading(true);
             try {
-              // You need to implement a /delete endpoint in your backend for this to work
-              // For now, just remove locally
-              handleDeleteLocal(entryToDelete);
-              Alert.alert("Success", "Entry deleted from database");
+              const res = await fetch(`${BASE_URL}/delete`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${TEST_TOKEN}`,
+                },
+                body: JSON.stringify({ id: entryToDelete.id, message: "" }),
+              });
+              const data = await res.json();
+              if (data.success) {
+                handleDeleteLocal(entryToDelete);
+                Alert.alert("Success", "Entry deleted from database");
+              } else {
+                Alert.alert("Error", data.message || "Failed to delete from database");
+              }
             } catch (error) {
               Alert.alert("Error", "Failed to delete from database");
             } finally {
