@@ -1,5 +1,5 @@
 // Hardcoded JWT token for testing
-const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjcxMTg2OGFjLTI1YjAtNGY5OC04ZjQ3LWMzNTRlNjhkZjM2NiIsImV4cCI6MTc1MzY0MzExNC4yNjk5ODU3fQ.9mVNxRvShWTRQD8BSZoEuoWv_Oa0D99Ea6aNF0l_qSg";
+const TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0dXNlckBleGFtcGxlLmNvbSIsInVpZCI6IjI0MzU0OGY0LTAyN2UtNGZjMy04ZjI2LWZiODBjYTE5NzE2YSIsImV4cCI6MTc1Mzg3MjQxMC4xMTk1Mn0.DBeP7TmOgwLYA40VbIJry3gfiVWW04nwARbBipM99O0";
 
 import React, { useState } from "react";
 import {
@@ -222,57 +222,51 @@ export default function Index() {
                 <Text style={styles.closeButtonText}>✕</Text>
               </TouchableOpacity>
             </View>
-          ) : currentEntry ? (
-            <View style={styles.entryCard}>
-              <View style={styles.entryHeader}>
-                <Text style={styles.entryCounter}>
-                  {currentIndex + 1} of {entries.length}
-                </Text>
-                <View style={styles.entryActions}>
-                  <TouchableOpacity
-                    style={styles.actionButton}
-                    onPress={handleEdit}
-                    disabled={loading}
-                  >
-                    <Text style={styles.actionButtonText}>✏️</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.actionButton}
-                    onPress={handleDeleteLocal}
-                    disabled={loading}
-                  >
-                    <Text style={styles.actionButtonText}>✕</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.actionButton}
-                    onPress={handleDeleteFromDB}
-                    disabled={loading}
-                  >
-                    <Text style={styles.actionButtonText}>🗑️</Text>
-                  </TouchableOpacity>
+          ) : entries.length > 0 ? (
+            <View>
+              {entries.map((entry, idx) => (
+                <View key={entry.id} style={styles.entryCard}>
+                  <View style={styles.entryHeader}>
+                    <Text style={styles.entryCounter}>
+                      {idx + 1} of {entries.length}
+                    </Text>
+                    <View style={styles.entryActions}>
+                      <TouchableOpacity
+                        style={styles.actionButton}
+                        onPress={() => {
+                          setCurrentEntry(entry);
+                          setEditedContent(entry.content);
+                          setIsEditing(true);
+                        }}
+                        disabled={loading}
+                      >
+                        <Text style={styles.actionButtonText}>✏️</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.actionButton}
+                        onPress={() => {
+                          setCurrentEntry(entry);
+                          handleDeleteLocal();
+                        }}
+                        disabled={loading}
+                      >
+                        <Text style={styles.actionButtonText}>✕</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.actionButton}
+                        onPress={() => {
+                          setCurrentEntry(entry);
+                          handleDeleteFromDB();
+                        }}
+                        disabled={loading}
+                      >
+                        <Text style={styles.actionButtonText}>🗑️</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                  <Text style={styles.entryContent}>{entry.content}</Text>
                 </View>
-              </View>
-              
-              <Text style={styles.entryContent}>{currentEntry.content}</Text>
-              
-              {entries.length > 1 && (
-                <View style={styles.navigation}>
-                  <TouchableOpacity
-                    style={styles.navButton}
-                    onPress={() => navigateEntry("prev")}
-                    disabled={loading}
-                  >
-                    <Text style={styles.navButtonText}>← Previous</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.navButton}
-                    onPress={() => navigateEntry("next")}
-                    disabled={loading}
-                  >
-                    <Text style={styles.navButtonText}>Next →</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+              ))}
             </View>
           ) : (
             <View style={styles.emptyState}>
