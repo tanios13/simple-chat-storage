@@ -6,3 +6,4 @@
 Features:
 - Add voice to text
 - Store images
+- improve backend for enhanced text

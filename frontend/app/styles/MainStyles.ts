@@ -19,10 +19,12 @@ export const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   title: {
-    fontSize: 28,
-    fontWeight: "bold",
+    fontSize: 22,
+    fontWeight: "300",
     color: "#181818",
     textAlign: "center",
+    letterSpacing: 2,
+    opacity: 0.8,
   },
 
   // Main Content Styles

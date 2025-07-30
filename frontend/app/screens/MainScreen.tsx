@@ -1,6 +1,3 @@
-// Set your backend IP address here
-const BASE_URL = "http://192.168.1.2:8000";
-
 import React, { useState, useRef, useEffect } from "react";
 import { TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -295,7 +292,11 @@ export default function MainScreen() {
             <View style={{ width: 40 }} />
             <Text style={[
               styles.title,
-              { textAlign: 'center', flex: 1, color: theme.text }
+              { 
+                textAlign: 'center', 
+                flex: 1, 
+                color: theme.textSecondary,
+              }
             ]}>
               Drop Mind
             </Text>
