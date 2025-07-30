@@ -10,6 +10,7 @@ import {
   View,
   Alert,
   Platform,
+  KeyboardAvoidingView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -211,34 +212,40 @@ export default function Index() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Prompt Store</Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
+      >
+        <View style={styles.content}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>Prompt Store</Text>
+          </View>
+
+          {/* Main Content Area */}
+          <EntryList
+            entries={entries}
+            loading={loading}
+            apiResponse={apiResponse}
+            showResponse={showResponse}
+            onCloseResponse={handleCloseResponse}
+            onEdit={handleEdit}
+            onDeleteLocal={handleDeleteLocal}
+            onDeleteFromDB={handleDeleteFromDB}
+          />
+
+          {/* Bottom Input */}
+          <PromptInput
+            prompt={prompt}
+            loading={loading}
+            onPromptChange={setPrompt}
+            onGet={handleGet}
+            onStore={handleStore}
+            onExtend={handleExtendPrompt}
+          />
         </View>
-
-        {/* Main Content Area */}
-        <EntryList
-          entries={entries}
-          loading={loading}
-          apiResponse={apiResponse}
-          showResponse={showResponse}
-          onCloseResponse={handleCloseResponse}
-          onEdit={handleEdit}
-          onDeleteLocal={handleDeleteLocal}
-          onDeleteFromDB={handleDeleteFromDB}
-        />
-
-        {/* Bottom Input */}
-        <PromptInput
-          prompt={prompt}
-          loading={loading}
-          onPromptChange={setPrompt}
-          onGet={handleGet}
-          onStore={handleStore}
-          onExtend={handleExtendPrompt}
-        />
-      </View>
+      </KeyboardAvoidingView>
 
       {/* Edit Modal for Entry */}
       <EditModal
