@@ -117,7 +117,7 @@ export default function MainScreen() {
       if (data.success) {
         // Hide writing animation and show response
         setShowWriting(false);
-        setApiResponse(`Stored Successfully:\n${data.message}`);
+        setApiResponse(`Stored Successfully:\n\n${data.message}`);
         setShowResponse(true);
         setPrompt("");
       } else {
@@ -320,7 +320,13 @@ export default function MainScreen() {
               },
             ]}
           >
-            <View style={{ width: 40 }} />
+            <TouchableOpacity
+              style={{ width: 40, alignItems: 'flex-start', justifyContent: 'center' }}
+              onPress={() => router.push('/all-entries')}
+              accessibilityLabel="All Entries"
+            >
+              <Ionicons name="menu" size={26} color={theme.primary} />
+            </TouchableOpacity>
             <Text style={[
               styles.title,
               { 

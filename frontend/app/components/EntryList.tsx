@@ -169,7 +169,6 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
     if (showResponse && apiResponse) {
       return (
         <View style={styles.responseCard}>
-          <Text style={styles.responseTitle}>Response</Text>
           <Markdown style={markdownStyles}>
             {apiResponse}
           </Markdown>
