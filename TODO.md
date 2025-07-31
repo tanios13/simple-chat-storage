@@ -1,5 +1,3 @@
-- Add admin to manage users
-
 - Add delete account frontend
 - Fix apple auto fill password
 - Also when i press on notes it open editor mode

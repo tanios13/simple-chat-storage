@@ -5,6 +5,7 @@ Usage: python admin_cli.py [command] [args]
 """
 
 import getpass
+import os
 import sys
 
 from passlib.context import CryptContext
@@ -12,7 +13,7 @@ from passlib.context import CryptContext
 from src.database.manager import DatabaseManager
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-db = DatabaseManager("./data/auth.db")
+db = DatabaseManager(os.getenv("USERS_DB_FILE", "./data/auth.db"))
 
 
 def list_users():
