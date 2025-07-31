@@ -149,6 +149,7 @@ class DatabaseManager:
                     hashed_password TEXT NOT NULL,
                     provider TEXT DEFAULT 'local',
                     is_active BOOLEAN DEFAULT 1,
+                    is_admin BOOLEAN DEFAULT 0,
                     first_name TEXT,
                     last_name TEXT,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -171,4 +172,37 @@ class DatabaseManager:
             """
             )
 
+            conn.commit()
+
+    # ----------------------------------------------USER MANAGEMENT METHODS--------------------------------------
+    def get_all_users(self):
+        """Get all users"""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute(
+                "SELECT user_id, email, is_active, is_admin, created_at, last_login FROM users ORDER BY created_at DESC"
+            )
+            return [dict(row) for row in cursor.fetchall()]
+
+    def get_user_by_id(self, user_id: str):
+        """Get user by ID"""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute("SELECT * FROM users WHERE user_id = ?", (user_id,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+    def update_password(self, user_id: str, hashed_password: str):
+        """Update user password"""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "UPDATE users SET hashed_password = ? WHERE user_id = ?",
+                (hashed_password, user_id),
+            )
+            conn.commit()
+
+    def delete_user(self, user_id: str):
+        """Delete user"""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
             conn.commit()

@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.admin import router as admin_router
 from src.api.auth import router as auth_router
 from src.api.chat import router as chat_router
 
@@ -20,6 +21,7 @@ class API:
         # Include routers
         self.app.include_router(auth_router)
         self.app.include_router(chat_router)
+        self.app.include_router(admin_router)
 
         @self.app.get("/")
         async def root():
