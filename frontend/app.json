@@ -1,15 +1,20 @@
 {
   "expo": {
-    "name": "Get Store Manage",
-    "slug": "get-store-manage",
+    "name": "Drop Mind",
+    "slug": "drop-mind",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
+    "privacy": "public",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.taniosr.dropmind",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -37,6 +42,18 @@
     "experiments": {
       "typedRoutes": true
     },
-    "displayName": "Get Store Manage"
+    "displayName": "Get Store Manage",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "68dbff89-4551-4a12-8330-8f3b74a5cd1a"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/68dbff89-4551-4a12-8330-8f3b74a5cd1a"
+    }
   }
 }

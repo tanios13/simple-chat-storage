@@ -1,0 +1,59 @@
+# Create this file in your frontend/ directory as .easignore
+
+# Node modules (EAS will reinstall these)
+node_modules/
+
+# Build outputs (IMPORTANT!)
+dist/
+web-build/
+build/
+
+# Development files
+.expo/
+.git/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Cache directories
+.metro-cache/
+.yarn-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+# Environment files (don't upload secrets)
+.env.local
+.env.development
+.env.production
+
+# Build outputs
+dist/
+build/
+web-build/
+
+# Coverage reports
+coverage/
+
+# Storybook
+storybook-static/
+
+# IDE files
+*.swp
+*.swo
+*~
+
+# Large asset files (if any)
+# *.mp4
+# *.mov
+# large-files/
