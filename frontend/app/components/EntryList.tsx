@@ -7,6 +7,7 @@ import {
   Animated,
 } from 'react-native';
 import { EntryCard } from './EntryCard';
+import { WritingAnimation } from './WritingAnimation';
 import { createStyles } from '../styles/ComponentsStyles';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -20,6 +21,8 @@ export interface EntryListProps {
   loading: boolean;
   apiResponse: string;
   showResponse: boolean;
+  showWritingAnimation: boolean;
+  writingAnimationMessage: string;
   onCloseResponse: () => void;
   onEdit: (entry: Entry) => void;
   onDeleteLocal: (entry: Entry) => void;
@@ -42,6 +45,8 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
     loading,
     apiResponse,
     showResponse,
+    showWritingAnimation,
+    writingAnimationMessage,
     onCloseResponse,
     onEdit,
     onDeleteLocal,
@@ -146,6 +151,19 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
     }
   }, [scaleAnim, entries.length, showResponse]);
   const renderContent = () => {
+    // Show writing animation while processing
+    if (showWritingAnimation) {
+      return (
+        <View style={styles.responseCard}>
+          <WritingAnimation
+            message={writingAnimationMessage}
+            visible={showWritingAnimation}
+          />
+        </View>
+      );
+    }
+
+    // Show response after animation completes
     if (showResponse && apiResponse) {
       return (
         <View style={styles.responseCard}>

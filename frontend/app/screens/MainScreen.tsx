@@ -38,6 +38,8 @@ export default function MainScreen() {
   const [showResponse, setShowResponse] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
+  const [writingMessage, setWritingMessage] = useState("");
+  const [showWriting, setShowWriting] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -101,19 +103,29 @@ export default function MainScreen() {
     if (!prompt.trim()) return;
     hapticFeedback();
     setSaveLoading(true);
+    
+    // Show modern writing animation
+    setWritingMessage("Enhancing your notes using AI");
+    setShowWriting(true);
+    setShowResponse(false); // Hide any existing response
+    
     try {
       const res = await apiPost('/store', { text: prompt }, {
         Authorization: `Bearer ${token}`,
       });
       const data = await res.json();
       if (data.success) {
+        // Hide writing animation and show response
+        setShowWriting(false);
         setApiResponse(`Stored Successfully: ${data.message}`);
         setShowResponse(true);
         setPrompt("");
       } else {
+        setShowWriting(false);
         Alert.alert("Error", data.message || "Failed to store prompt");
       }
     } catch (error) {
+      setShowWriting(false);
       Alert.alert("Error", "Failed to store prompt");
     } finally {
       setSaveLoading(false);
@@ -171,6 +183,12 @@ export default function MainScreen() {
     if (!currentEntry) return;
     hapticFeedback();
     setSaveLoading(true);
+    
+    // Show modern writing animation
+    setWritingMessage("Updating your note");
+    setShowWriting(true);
+    setShowResponse(false); // Hide any existing response
+    
     try {
       const res = await apiPost(
         "/modify",
@@ -186,11 +204,22 @@ export default function MainScreen() {
         );
         setEntries(updatedEntries);
         setIsEditing(false);
-        Alert.alert("Success", "Entry updated successfully");
+        
+        // Hide writing animation and show success response
+        setShowWriting(false);
+        setApiResponse("Note updated successfully!");
+        setShowResponse(true);
+        
+        // Auto-hide response after 2 seconds
+        setTimeout(() => {
+          setShowResponse(false);
+        }, 2000);
       } else {
+        setShowWriting(false);
         Alert.alert("Error", data.message || "Failed to save changes");
       }
     } catch (error) {
+      setShowWriting(false);
       Alert.alert("Error", "Failed to save changes");
     } finally {
       setSaveLoading(false);
@@ -318,6 +347,8 @@ export default function MainScreen() {
               loading={searchLoading || saveLoading}
               apiResponse={apiResponse}
               showResponse={showResponse}
+              showWritingAnimation={showWriting}
+              writingAnimationMessage={writingMessage}
               onCloseResponse={handleCloseResponse}
               onEdit={handleEdit}
               onDeleteLocal={handleDeleteLocal}
