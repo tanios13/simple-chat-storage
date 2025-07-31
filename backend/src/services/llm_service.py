@@ -1,13 +1,22 @@
+import logging
+
 from dotenv import load_dotenv
 
 from src.models.gguf import GGUFModel
 
 load_dotenv()
 
+# Get a logger instance
+logger = logging.getLogger(__name__)
+
 
 class LLMService:
     def __init__(self):
-        self.text_model = GGUFModel()
+        try:
+            self.text_model = GGUFModel()
+        except Exception as e:
+            logger.exception(f"Failed to initialize GGUFModel in LLMService: {e}")
+            raise
 
     def preprocess_text(self, text: str) -> str:
         system_prompt = """
@@ -69,13 +78,28 @@ class LLMService:
 
         user_prompt = f"Here is the user input: {text}"
 
-        enhanced_text = self.text_model.generate(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            max_length=len(text) + 100,
-        )
+        try:
+            enhanced_text = self.text_model.generate(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_length=len(text) + 100,
+            )
 
-        return enhanced_text.strip()
+            # If the model returns nothing, it's a recoverable issue.
+            # Log it, but fall back to the original text.
+            if not enhanced_text or not enhanced_text.strip():
+                logger.warning(
+                    f"LLM returned an empty string for preprocessing. Falling back to original text: '{text}'"
+                )
+                return text.strip()
+
+            return enhanced_text.strip()
+        except Exception as e:
+            logger.exception(
+                f"Error during LLM text preprocessing for text: '{text}'. Error: {e}"
+            )
+            # Re-raise the exception to be handled by the calling service.
+            raise
 
     def prepare_text(self, text: str) -> str:
         """
@@ -113,18 +137,23 @@ class LLMService:
                 system_prompt=system_prompt, user_prompt=user_prompt, max_length=150
             )
 
-            # If enhancement failed or is empty, return original text
-            if not enhanced_text or enhanced_text.strip() == "":
-                print(f"Text enhancement failed, using original: {text}")
+            # If enhancement failed or is empty, fall back to original text.
+            if not enhanced_text or not enhanced_text.strip():
+                logger.warning(
+                    f"LLM text preparation returned empty string. Falling back to original text: '{text}'"
+                )
                 return text.strip()
 
             # Make sure original text is preserved
             if text.strip() not in enhanced_text:
                 enhanced_text = f"{text.strip()}. {enhanced_text}"
 
-            print(f"Enhanced: '{text}' -> '{enhanced_text}'")
+            logger.info(f"Prepared text: '{text}' -> '{enhanced_text}'")
             return enhanced_text.strip()
 
         except Exception as e:
-            print(f"Error enhancing text: {e}")
-            return text.strip()
+            logger.exception(
+                f"Error during LLM text preparation for text: '{text}'. Error: {e}"
+            )
+            # Re-raise the exception to be handled by the calling service.
+            raise
