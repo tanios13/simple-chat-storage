@@ -1,10 +1,6 @@
 import logging
 
-from dotenv import load_dotenv
-
 from src.models.gguf import GGUFModel
-
-load_dotenv()
 
 # Get a logger instance
 logger = logging.getLogger(__name__)
@@ -79,10 +75,13 @@ class LLMService:
         user_prompt = f"Here is the user input: {text}"
 
         try:
+            input_word_count = len(text.split())
+            max_length = int(input_word_count * 1.2) + 75
+
             enhanced_text = self.text_model.generate(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
-                max_length=len(text) + 100,
+                max_length=max_length,
             )
 
             # If the model returns nothing, it's a recoverable issue.

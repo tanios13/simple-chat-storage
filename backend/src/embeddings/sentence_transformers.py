@@ -1,8 +1,12 @@
+import logging
 from typing import List
 
 from sentence_transformers import SentenceTransformer
 
 from .base import BaseEmbeddingModel
+
+# Get a logger instance
+logger = logging.getLogger(__name__)
 
 
 class SentenceTransformersEmbedding(BaseEmbeddingModel):
@@ -15,24 +19,30 @@ class SentenceTransformersEmbedding(BaseEmbeddingModel):
         Args:
             model_name: Name of the sentence transformers model
         """
-        print(f"Loading Sentence Transformers model: {model_name}...")
-        self.model = SentenceTransformer(model_name)
-        print("✅ Embedding model loaded successfully!")
+        logger.info(f"Loading Sentence Transformers model: {model_name}...")
+        try:
+            self.model = SentenceTransformer(model_name)
+            logger.info("✅ Embedding model loaded successfully!")
+        except Exception:
+            logger.exception(
+                f"Failed to load Sentence Transformers model: {model_name}"
+            )
+            raise
 
     def get_embedding(self, text: str) -> List[float]:
         """Get embedding for a single text."""
         try:
             embedding = self.model.encode(text)
             return embedding.tolist()
-        except Exception as e:
-            print(f"Embedding failed for text: {text[:50]}... Error: {e}")
-            return []
+        except Exception:
+            logger.exception(f"Embedding failed for text: {text[:50]}...")
+            raise
 
     def get_embeddings(self, texts: List[str]) -> List[List[float]]:
         """Get embeddings for multiple texts."""
         try:
             embeddings = self.model.encode(texts)
             return [emb.tolist() for emb in embeddings]
-        except Exception as e:
-            print(f"Batch embedding failed. Error: {e}")
-            return []
+        except Exception:
+            logger.exception("Batch embedding failed.")
+            raise

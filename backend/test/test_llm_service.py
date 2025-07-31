@@ -1,9 +1,14 @@
+from dotenv import load_dotenv
+
 from src.services.llm_service import LLMService
+
+load_dotenv()
+
 
 def test_prepare_text():
     print("Testing prepare_text...")
     llm = LLMService()
-    
+
     tests = [
         "Meeting with John tomorrow at 2pm",
         "WiFi password is SecureNet2024",
@@ -19,15 +24,14 @@ def test_prepare_text():
         "Dentist appointment on 12th August at 10am",
         "Renew car insurance before the end of the month",
         "Send the updated resume to HR",
-        "Prepare slides for the team meeting"
+        "Prepare slides for the team meeting",
     ]
-    
+
     for text in tests:
         result = llm.prepare_text(text)
         print(f"✅ {text} -> {result}")
         assert text in result, f"Original missing: {text}"
         assert len(result) > len(text), f"Not enhanced: {text}"
-
 
 
 def test_preprocess_text():
@@ -60,9 +64,7 @@ def test_preprocess_text():
         print(result)
 
 
-
 if __name__ == "__main__":
-
-    #test_prepare_text()
+    # test_prepare_text()
     test_preprocess_text()
     print("\n🎉 All tests passed!")
