@@ -1,9 +1,14 @@
+from dotenv import load_dotenv
+
 from src.services.llm_service import LLMService
+
+load_dotenv()
+
 
 def test_prepare_text():
     print("Testing prepare_text...")
     llm = LLMService()
-    
+
     tests = [
         "Meeting with John tomorrow at 2pm",
         "WiFi password is SecureNet2024",
@@ -19,15 +24,14 @@ def test_prepare_text():
         "Dentist appointment on 12th August at 10am",
         "Renew car insurance before the end of the month",
         "Send the updated resume to HR",
-        "Prepare slides for the team meeting"
+        "Prepare slides for the team meeting",
     ]
-    
+
     for text in tests:
         result = llm.prepare_text(text)
         print(f"✅ {text} -> {result}")
         assert text in result, f"Original missing: {text}"
         assert len(result) > len(text), f"Not enhanced: {text}"
-
 
 
 def test_preprocess_text():
@@ -47,9 +51,12 @@ def test_preprocess_text():
         # Table rendering potential
         "weekly meal plan: mon oats eggs, tue pancakes berries, wed chicken rice, thu pasta salad, fri fish chips, sat pizza, sun roast beef",
         # Another table rendering potential
-        "workout schedule: mon chest triceps, tue back biceps, wed rest, thu legs shoulders, fri cardio, sat yoga, sun rest"
+        "workout schedule: mon chest triceps, tue back biceps, wed rest, thu legs shoulders, fri cardio, sat yoga, sun rest",
+        "grocery list: milk, eggs, bread, cheese, fruits, vegetables, snacks. can you also add stuff that fits with it",
+        # Long meeting notes sample
+        "team meeting notes march 15 2024: discussed q1 performance metrics up 15% from last quarter sarah presented new marketing strategy focusing on social media campaigns budget allocated 50k for digital ads john raised concerns about server capacity during peak traffic times need to upgrade by april mike suggested implementing automated testing pipeline to reduce bugs in production alice provided update on customer feedback mostly positive but complaints about mobile app loading speed priority items: hire 2 more developers complete server migration by march 30 launch beta testing for new features next meeting scheduled april 5 at 2pm action items: sarah create detailed marketing plan john get quotes for server upgrade mike research testing tools alice analyze mobile performance data",
     ]
-    for text in samples[-3:]:
+    for text in samples[-2:]:
         result = llm.preprocess_text(text)
         print("\n---\nInput:")
         print(text)
@@ -57,9 +64,7 @@ def test_preprocess_text():
         print(result)
 
 
-
 if __name__ == "__main__":
-
-    #test_prepare_text()
+    # test_prepare_text()
     test_preprocess_text()
     print("\n🎉 All tests passed!")

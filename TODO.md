@@ -1,9 +1,9 @@
-- Add token limit
-- Add delete account
-- fix delete
-- List all data
+- Add delete account frontend
+- Add mardown renderingin frontend
+- Add List all data frontend
+- fix length of generation
 
 Features:
 - Add voice to text
 - Store images
-- improve backend for enhanced text
+- Send notifications for reminders
