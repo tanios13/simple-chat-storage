@@ -36,7 +36,8 @@ export default function MainScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [apiResponse, setApiResponse] = useState("");
   const [showResponse, setShowResponse] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -74,6 +75,7 @@ export default function MainScreen() {
 
   // Loading rotation animation
   useEffect(() => {
+    const loading = searchLoading || saveLoading;
     if (loading) {
       const rotateAnimation = Animated.loop(
         Animated.timing(loadingRotateAnim, {
@@ -87,7 +89,7 @@ export default function MainScreen() {
     } else {
       loadingRotateAnim.setValue(0);
     }
-  }, [loading]);
+  }, [searchLoading, saveLoading]);
 
   const hapticFeedback = () => {
     if (Platform.OS !== "web") {
@@ -98,7 +100,7 @@ export default function MainScreen() {
   const handleStore = async () => {
     if (!prompt.trim()) return;
     hapticFeedback();
-    setLoading(true);
+    setSaveLoading(true);
     try {
       const res = await apiPost('/store', { text: prompt }, {
         Authorization: `Bearer ${token}`,
@@ -114,14 +116,14 @@ export default function MainScreen() {
     } catch (error) {
       Alert.alert("Error", "Failed to store prompt");
     } finally {
-      setLoading(false);
+      setSaveLoading(false);
     }
   };
 
 
   const handleGet = async () => {
     hapticFeedback();
-    setLoading(true);
+    setSearchLoading(true);
     try {
       const res = await apiPost('/get', { query: prompt }, {
         Authorization: `Bearer ${token}`,
@@ -154,7 +156,7 @@ export default function MainScreen() {
     } catch (error) {
       Alert.alert("Error", "Failed to fetch entries");
     } finally {
-      setLoading(false);
+      setSearchLoading(false);
     }
   };
 
@@ -168,7 +170,7 @@ export default function MainScreen() {
   const handleSave = async () => {
     if (!currentEntry) return;
     hapticFeedback();
-    setLoading(true);
+    setSaveLoading(true);
     try {
       const res = await apiPost(
         "/modify",
@@ -191,7 +193,7 @@ export default function MainScreen() {
     } catch (error) {
       Alert.alert("Error", "Failed to save changes");
     } finally {
-      setLoading(false);
+      setSaveLoading(false);
     }
   };
 
@@ -221,7 +223,7 @@ export default function MainScreen() {
           style: "destructive",
           onPress: async () => {
             hapticFeedback();
-            setLoading(true);
+            setSaveLoading(true);
             try {
               const res = await apiPost(
                 "/delete",
@@ -238,7 +240,7 @@ export default function MainScreen() {
             } catch (error) {
               Alert.alert("Error", "Failed to delete from database");
             } finally {
-              setLoading(false);
+              setSaveLoading(false);
             }
           },
         },
@@ -313,7 +315,7 @@ export default function MainScreen() {
           <Animated.View style={{ flex: 1, opacity: contentFadeAnim }}>
             <EntryList
               entries={entries}
-              loading={loading}
+              loading={searchLoading || saveLoading}
               apiResponse={apiResponse}
               showResponse={showResponse}
               onCloseResponse={handleCloseResponse}
@@ -326,7 +328,8 @@ export default function MainScreen() {
           {/* Bottom Input */}
           <PromptInput
             prompt={prompt}
-            loading={loading}
+            searchLoading={searchLoading}
+            saveLoading={saveLoading}
             onPromptChange={setPrompt}
             onGet={handleGet}
             onStore={handleStore}
@@ -339,7 +342,7 @@ export default function MainScreen() {
       <EditModal
         visible={isEditing}
         editedContent={editedContent}
-        loading={loading}
+        loading={saveLoading}
         onClose={handleCloseEditModal}
         onSave={handleSave}
         onContentChange={setEditedContent}
@@ -349,7 +352,7 @@ export default function MainScreen() {
       <EditModal
         visible={isPromptEditing}
         editedContent={editedPrompt}
-        loading={loading}
+        loading={saveLoading}
         onClose={() => setIsPromptEditing(false)}
         onSave={handleSavePromptEdit}
         onContentChange={setEditedPrompt}
