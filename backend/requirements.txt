@@ -12,3 +12,5 @@ passlib==1.7.4
 requests==2.31.0
 python-multipart
 posthog>=2.4.0,<6.0.0
+sqlalchemy==2.0.23
+bcrypt==4.1.2
