@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { View, Animated, Text } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
+import { createStyles } from '../styles/ComponentsStyles';
 import { Feather } from '@expo/vector-icons';
 
 interface WritingAnimationProps {
@@ -10,6 +11,7 @@ interface WritingAnimationProps {
 
 export const WritingAnimation: React.FC<WritingAnimationProps> = ({ message, visible }) => {
   const { theme } = useTheme();
+  const styles = createStyles(theme);
   
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -79,39 +81,30 @@ export const WritingAnimation: React.FC<WritingAnimationProps> = ({ message, vis
 
   return (
     <Animated.View
-      style={{
-        opacity: fadeAnim,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 8,
-      }}
+      style={[
+        styles.writingAnimationContainer,
+        {
+          opacity: fadeAnim,
+        },
+      ]}
     >
       {/* Paper Icon with slide animation */}
       <Animated.View
-        style={{
-          transform: [{ translateX: paperSlideAnim }],
-          marginRight: 12,
-        }}
+        style={[
+          styles.writingAnimationPaperIcon,
+          {
+            transform: [{ translateX: paperSlideAnim }],
+          },
+        ]}
       >
         <Feather name="file-text" size={24} color={theme.textSecondary} />
       </Animated.View>
 
       {/* Text with animated dots */}
-      <View style={{ flex: 1 }}>
-        <Text
-          style={{
-            color: theme.text,
-            fontSize: 16,
-            fontWeight: '500',
-          }}
-        >
+      <View style={styles.writingAnimationTextContainer}>
+        <Text style={styles.writingAnimationText}>
           {message}
-          <Text
-            style={{
-              color: theme.primary,
-              fontWeight: '500',
-            }}
-          >
+          <Text style={styles.writingAnimationDots}>
             {dotsText}
           </Text>
         </Text>
@@ -119,19 +112,15 @@ export const WritingAnimation: React.FC<WritingAnimationProps> = ({ message, vis
 
       {/* Subtle pulse background */}
       <Animated.View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: theme.primary,
-          borderRadius: 8,
-          opacity: backgroundPulseAnim.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, 0.05],
-          }),
-        }}
+        style={[
+          styles.writingAnimationBackground,
+          {
+            opacity: backgroundPulseAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, 0.05],
+            }),
+          },
+        ]}
       />
     </Animated.View>
   );

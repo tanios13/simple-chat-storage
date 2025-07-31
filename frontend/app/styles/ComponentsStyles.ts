@@ -96,6 +96,37 @@ export const createStyles = (theme: any) => StyleSheet.create({
     color: theme.textSecondary,
   },
 
+  // Writing Animation Styles
+  writingAnimationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  writingAnimationPaperIcon: {
+    marginRight: 12,
+  },
+  writingAnimationTextContainer: {
+    flex: 1,
+  },
+  writingAnimationText: {
+    color: theme.text,
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  writingAnimationDots: {
+    color: theme.primary,
+    fontWeight: '500',
+  },
+  writingAnimationBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: theme.primary,
+    borderRadius: 8,
+  },
+
   // Empty State Styles
   emptyState: {
     flex: 1,
