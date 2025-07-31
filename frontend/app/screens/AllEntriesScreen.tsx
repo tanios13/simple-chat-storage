@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { EntryCard } from '../components/EntryCard';
+import { EditModal } from '../components/EditModal';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { styles as mainStyles } from '../styles/MainStyles';
@@ -32,6 +33,11 @@ export default function AllEntriesScreen() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  
+  // Edit modal state
+  const [isEditing, setIsEditing] = useState(false);
+  const [currentEntry, setCurrentEntry] = useState<Entry | null>(null);
+  const [editedContent, setEditedContent] = useState("");
 
   const hapticFeedback = () => {
     if (Platform.OS !== "web") {
@@ -73,9 +79,45 @@ export default function AllEntriesScreen() {
   }, []);
 
   const handleEdit = (entry: Entry) => {
-    // TODO: Implement edit functionality or navigate to edit screen
     hapticFeedback();
-    Alert.alert("Edit Entry", "Edit functionality will be implemented soon");
+    setCurrentEntry(entry);
+    setEditedContent(entry.content);
+    setIsEditing(true);
+  };
+
+  const handleSave = async () => {
+    if (!currentEntry) return;
+    hapticFeedback();
+    setLoading(true);
+    
+    try {
+      const res = await apiPost(
+        "/modify",
+        { id: currentEntry.id, message: editedContent },
+        { Authorization: `Bearer ${token}` }
+      );
+      const data = await res.json();
+      if (data.success) {
+        const updatedEntry = { ...currentEntry, content: editedContent };
+        setCurrentEntry(updatedEntry);
+        const updatedEntries = entries.map(entry => 
+          entry.id === currentEntry.id ? updatedEntry : entry
+        );
+        setEntries(updatedEntries);
+        setIsEditing(false);
+        Alert.alert("Success", "Note updated successfully!");
+      } else {
+        Alert.alert("Error", data.message || "Failed to save changes");
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to save changes");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCloseEditModal = () => {
+    setIsEditing(false);
   };
 
   const handleDeleteLocal = (entryToDelete: Entry) => {
@@ -216,6 +258,16 @@ export default function AllEntriesScreen() {
       >
         {renderContent()}
       </ScrollView>
+
+      {/* Edit Modal */}
+      <EditModal
+        visible={isEditing}
+        editedContent={editedContent}
+        loading={loading}
+        onClose={handleCloseEditModal}
+        onSave={handleSave}
+        onContentChange={setEditedContent}
+      />
     </SafeAreaView>
   );
 }
