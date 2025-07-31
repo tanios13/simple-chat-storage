@@ -19,10 +19,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useAuth } from '../contexts/AuthContext';
-import { apiPost } from '../utils/api';
-import { useTheme } from '../contexts/ThemeContext';
-import { styles } from '../styles/LoginStyles';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { apiPost } from '../../src/utils/api';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { styles } from '../../src/styles/LoginStyles';
 
 interface LoginFormData {
   email: string;

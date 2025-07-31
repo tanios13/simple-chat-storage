@@ -12,13 +12,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { EntryList } from "../components/EntryList";
-import { PromptInput } from "../components/PromptInput";
-import { EditModal } from "../components/EditModal";
-import { useAuth } from "../contexts/AuthContext";
-import { styles } from "../styles/MainStyles";
-import { useTheme } from "../contexts/ThemeContext";
-import { apiPost } from "../utils/api";
+import { EntryList } from "../../src/components/EntryList";
+import { PromptInput } from "../../src/components/PromptInput";
+import { EditModal } from "../../src/components/EditModal";
+import { useAuth } from "../../src/contexts/AuthContext";
+import { styles } from "../../src/styles/MainStyles";
+import { useTheme } from "../../src/contexts/ThemeContext";
+import { apiPost } from "../../src/utils/api";
 
 interface Entry {
   id: string;

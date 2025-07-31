@@ -12,17 +12,6 @@ export async function apiPost(endpoint: string, body: any, headers: any = {}) {
   return res;
 }
 
-export async function apiGet(endpoint: string, headers: any = {}) {
-  const res = await fetch(`${BASE_URL}/chat${endpoint}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-  });
-  return res;
-}
-
 // Login with form data (for FastAPI OAuth2PasswordRequestForm)
 export async function apiLogin(email: string, password: string) {
   const form = new URLSearchParams();
@@ -40,5 +29,12 @@ export async function apiLogin(email: string, password: string) {
 
 // Signup with JSON
 export async function apiSignup(email: string, password: string) {
-  return apiPost('/signup', { email, password });
+  const res = await fetch(`${BASE_URL}/auth/signup`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  });
+  return res;
 }

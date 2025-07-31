@@ -12,9 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme, ThemeMode } from '../contexts/ThemeContext';
-import { useAuth } from '../contexts/AuthContext';
-import { styles } from '../styles/SettingsStyles';
+import { useTheme, ThemeMode } from '../../src/contexts/ThemeContext';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { styles } from '../../src/styles/SettingsStyles';
 
 interface SettingItem {
   id: string;

@@ -12,13 +12,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { EntryCard } from '../components/EntryCard';
-import { EditModal } from '../components/EditModal';
-import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
-import { styles as mainStyles } from '../styles/MainStyles';
-import { createStyles } from '../styles/ComponentsStyles';
-import { apiPost } from '../utils/api';
+import { EntryCard } from '../../src/components/EntryCard';
+import { EditModal } from '../../src/components/EditModal';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { styles as mainStyles } from '../../src/styles/MainStyles';
+import { createStyles } from '../../src/styles/ComponentsStyles';
+import { apiPost } from '../../src/utils/api';
 
 interface Entry {
   id: string;

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import LoginScreen from '../screens/LoginScreen';
+import LoginScreen from '../../app/screens/LoginScreen';
 
 interface AuthWrapperProps {
   children: React.ReactNode;

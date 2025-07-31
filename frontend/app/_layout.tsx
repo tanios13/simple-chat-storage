@@ -1,6 +1,6 @@
 import React from 'react';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from '../src/contexts/ThemeContext';
+import { AuthProvider } from '../src/contexts/AuthContext';
 import { Stack } from "expo-router";
 
 export default function RootLayout() {
