@@ -96,6 +96,37 @@ export const createStyles = (theme: any) => StyleSheet.create({
     color: theme.textSecondary,
   },
 
+  // Writing Animation Styles
+  writingAnimationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  writingAnimationPaperIcon: {
+    marginRight: 12,
+  },
+  writingAnimationTextContainer: {
+    flex: 1,
+  },
+  writingAnimationText: {
+    color: theme.text,
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  writingAnimationDots: {
+    color: theme.primary,
+    fontWeight: '500',
+  },
+  writingAnimationBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: theme.primary,
+    borderRadius: 8,
+  },
+
   // Empty State Styles
   emptyState: {
     flex: 1,
@@ -265,4 +296,108 @@ export const createStyles = (theme: any) => StyleSheet.create({
     borderRadius: 8,
     alignSelf: 'center',
   },
+});
+
+// Markdown styles for API responses
+export const createMarkdownStyles = (theme: any) => ({
+  body: { fontSize: 16, color: theme.text, lineHeight: 24 },
+  paragraph: { fontSize: 16, color: theme.text, lineHeight: 24, marginBottom: 8 },
+  strong: { fontWeight: 'bold' as const, color: theme.text },
+  em: { fontStyle: 'italic' as const, color: theme.text },
+  code_inline: { 
+    backgroundColor: theme.inputBackground, 
+    color: theme.primary, 
+    fontSize: 14, 
+    paddingHorizontal: 4, 
+    paddingVertical: 2, 
+    borderRadius: 4 
+  },
+  code_block: { 
+    backgroundColor: theme.inputBackground, 
+    color: theme.text, 
+    fontSize: 14, 
+    padding: 12, 
+    borderRadius: 8, 
+    marginVertical: 8,
+    borderWidth: 1,
+    borderColor: theme.border
+  },
+  fence: { 
+    backgroundColor: theme.inputBackground, 
+    color: theme.text, 
+    fontSize: 14, 
+    padding: 12, 
+    borderRadius: 8, 
+    marginVertical: 8,
+    borderWidth: 1,
+    borderColor: theme.border
+  },
+  heading1: { fontSize: 20, fontWeight: 'bold' as const, color: theme.text, marginBottom: 8, marginTop: 16 },
+  heading2: { fontSize: 18, fontWeight: 'bold' as const, color: theme.text, marginBottom: 6, marginTop: 12 },
+  heading3: { fontSize: 16, fontWeight: 'bold' as const, color: theme.text, marginBottom: 4, marginTop: 10 },
+  bullet_list: { marginBottom: 8 },
+  ordered_list: { marginBottom: 8 },
+  list_item: { fontSize: 16, color: theme.text, lineHeight: 24, marginBottom: 4 },
+  blockquote: { 
+    backgroundColor: theme.inputBackground, 
+    borderLeftWidth: 4, 
+    borderLeftColor: theme.primary, 
+    paddingLeft: 12, 
+    paddingVertical: 8, 
+    marginVertical: 8, 
+    fontStyle: 'italic' as const 
+  },
+  link: { color: theme.primary, textDecorationLine: 'underline' as const },
+});
+
+// Markdown styles for entry cards (slightly smaller)
+export const createEntryMarkdownStyles = (theme: any) => ({
+  body: { fontSize: 16, color: theme.text, lineHeight: 24 },
+  paragraph: { fontSize: 16, color: theme.text, lineHeight: 24, marginBottom: 4 },
+  strong: { fontWeight: 'bold' as const, color: theme.text },
+  em: { fontStyle: 'italic' as const, color: theme.text },
+  code_inline: { 
+    backgroundColor: theme.inputBackground, 
+    color: theme.primary, 
+    fontSize: 14, 
+    paddingHorizontal: 3, 
+    paddingVertical: 1, 
+    borderRadius: 3 
+  },
+  code_block: { 
+    backgroundColor: theme.inputBackground, 
+    color: theme.text, 
+    fontSize: 14, 
+    padding: 8, 
+    borderRadius: 6, 
+    marginVertical: 4,
+    borderWidth: 1,
+    borderColor: theme.border
+  },
+  fence: { 
+    backgroundColor: theme.inputBackground, 
+    color: theme.text, 
+    fontSize: 14, 
+    padding: 8, 
+    borderRadius: 6, 
+    marginVertical: 4,
+    borderWidth: 1,
+    borderColor: theme.border
+  },
+  heading1: { fontSize: 18, fontWeight: 'bold' as const, color: theme.text, marginBottom: 4, marginTop: 8 },
+  heading2: { fontSize: 16, fontWeight: 'bold' as const, color: theme.text, marginBottom: 2, marginTop: 6 },
+  heading3: { fontSize: 15, fontWeight: 'bold' as const, color: theme.text, marginBottom: 2, marginTop: 4 },
+  bullet_list: { marginBottom: 4 },
+  ordered_list: { marginBottom: 4 },
+  list_item: { fontSize: 16, color: theme.text, lineHeight: 24, marginBottom: 2 },
+  blockquote: { 
+    backgroundColor: theme.inputBackground, 
+    borderLeftWidth: 3, 
+    borderLeftColor: theme.primary, 
+    paddingLeft: 8, 
+    paddingVertical: 4, 
+    marginVertical: 4, 
+    fontStyle: 'italic' as const 
+  },
+  link: { color: theme.primary, textDecorationLine: 'underline' as const },
 });

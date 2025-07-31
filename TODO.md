@@ -1,7 +1,9 @@
+- Add admin to manage users
+
 - Add delete account frontend
-- Add mardown renderingin frontend
-- Add List all data frontend
-- fix length of generation
+- Fix apple auto fill password
+- Also when i press on notes it open editor mode
+- maybe add the option to choose enhanced or not
 
 Features:
 - Add voice to text

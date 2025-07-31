@@ -13,7 +13,8 @@ import { Feather } from '@expo/vector-icons';
 
 export interface PromptInputProps {
   prompt: string;
-  loading: boolean;
+  searchLoading: boolean;
+  saveLoading: boolean;
   onPromptChange: (text: string) => void;
   onGet: () => void;
   onStore: () => void;
@@ -23,7 +24,8 @@ export interface PromptInputProps {
 export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps) => {
   const {
     prompt,
-    loading,
+    searchLoading,
+    saveLoading,
     onPromptChange,
     onGet,
     onStore,
@@ -31,6 +33,7 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
   } = props;
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  const loading = searchLoading || saveLoading;
   const isDisabled = loading || !prompt.trim();
 
   // Animation refs
@@ -132,12 +135,16 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
           onPress={() => handleButtonPress(onGet)}
           disabled={isDisabled}
         >
-          <Text style={[
-            styles.buttonText, 
-            isDisabled && styles.buttonTextDisabled
-          ]}>
-            Search
-          </Text>
+          {searchLoading ? (
+            <ActivityIndicator size="small" color={theme.text} />
+          ) : (
+            <Text style={[
+              styles.buttonText, 
+              isDisabled && styles.buttonTextDisabled
+            ]}>
+              Search
+            </Text>
+          )}
         </TouchableOpacity>
         <TouchableOpacity
           style={[
@@ -148,7 +155,7 @@ export const PromptInput: React.FC<PromptInputProps> = (props: PromptInputProps)
           onPress={() => handleButtonPress(onStore)}
           disabled={isDisabled}
         >
-          {loading ? (
+          {saveLoading ? (
             <ActivityIndicator size="small" color={theme.text} />
           ) : (
             <Text style={[

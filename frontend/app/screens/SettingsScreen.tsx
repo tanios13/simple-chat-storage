@@ -404,7 +404,7 @@ export default function SettingsScreen() {
         {/* App Info */}
         <View style={styles.appInfo}>
           <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>Version 1.0.0</Text>
-          <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>© 2024 Chat Assistant</Text>
+          <Text style={[styles.appInfoText, { color: theme.textSecondary }]}>© 2024 Drop Mind</Text>
         </View>
       </ScrollView>
 

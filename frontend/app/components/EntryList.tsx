@@ -6,8 +6,10 @@ import {
   TouchableOpacity,
   Animated,
 } from 'react-native';
+import Markdown from 'react-native-markdown-display';
 import { EntryCard } from './EntryCard';
-import { createStyles } from '../styles/ComponentsStyles';
+import { WritingAnimation } from './WritingAnimation';
+import { createStyles, createMarkdownStyles } from '../styles/ComponentsStyles';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface Entry {
@@ -20,6 +22,8 @@ export interface EntryListProps {
   loading: boolean;
   apiResponse: string;
   showResponse: boolean;
+  showWritingAnimation: boolean;
+  writingAnimationMessage: string;
   onCloseResponse: () => void;
   onEdit: (entry: Entry) => void;
   onDeleteLocal: (entry: Entry) => void;
@@ -42,6 +46,8 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
     loading,
     apiResponse,
     showResponse,
+    showWritingAnimation,
+    writingAnimationMessage,
     onCloseResponse,
     onEdit,
     onDeleteLocal,
@@ -49,6 +55,7 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
   } = props;
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  const markdownStyles = createMarkdownStyles(theme);
 
   // Animation states for empty state
   const [animatedText, setAnimatedText] = useState('');
@@ -146,11 +153,25 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
     }
   }, [scaleAnim, entries.length, showResponse]);
   const renderContent = () => {
+    // Show writing animation while processing
+    if (showWritingAnimation) {
+      return (
+        <View style={styles.responseCard}>
+          <WritingAnimation
+            message={writingAnimationMessage}
+            visible={showWritingAnimation}
+          />
+        </View>
+      );
+    }
+
+    // Show response after animation completes
     if (showResponse && apiResponse) {
       return (
         <View style={styles.responseCard}>
-          <Text style={styles.responseTitle}>Response</Text>
-          <Text style={styles.responseText}>{apiResponse}</Text>
+          <Markdown style={markdownStyles}>
+            {apiResponse}
+          </Markdown>
           <TouchableOpacity
             style={styles.closeButton}
             onPress={onCloseResponse}
