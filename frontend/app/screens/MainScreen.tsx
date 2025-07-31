@@ -105,7 +105,7 @@ export default function MainScreen() {
       });
       const data = await res.json();
       if (data.success) {
-        setApiResponse(`Stored successfully: "${prompt}"`);
+        setApiResponse(`Stored Successfully: ${data.message}`);
         setShowResponse(true);
         setPrompt("");
       } else {
