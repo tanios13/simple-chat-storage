@@ -8,8 +8,9 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../contexts/ThemeContext';
-import { createStyles } from '../styles/ComponentsStyles';
+import { createStyles, createEntryMarkdownStyles } from '../styles/ComponentsStyles';
 import { Feather } from '@expo/vector-icons';
+import Markdown from 'react-native-markdown-display';
 
 interface Entry {
   id: string;
@@ -37,6 +38,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
 }) => {
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  const markdownStyles = createEntryMarkdownStyles(theme);
 
   // Animation refs
   const slideAnim = useRef(new Animated.Value(0)).current;
@@ -149,7 +151,9 @@ export const EntryCard: React.FC<EntryCardProps> = ({
           </TouchableOpacity>
         </View>
       </View>
-      <Text style={styles.entryContent}>{entry.content}</Text>
+      <Markdown style={markdownStyles}>
+        {entry.content}
+      </Markdown>
     </Animated.View>
   );
 };

@@ -117,7 +117,7 @@ export default function MainScreen() {
       if (data.success) {
         // Hide writing animation and show response
         setShowWriting(false);
-        setApiResponse(`Stored Successfully: ${data.message}`);
+        setApiResponse(`Stored Successfully:\n${data.message}`);
         setShowResponse(true);
         setPrompt("");
       } else {

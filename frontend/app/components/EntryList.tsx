@@ -6,9 +6,10 @@ import {
   TouchableOpacity,
   Animated,
 } from 'react-native';
+import Markdown from 'react-native-markdown-display';
 import { EntryCard } from './EntryCard';
 import { WritingAnimation } from './WritingAnimation';
-import { createStyles } from '../styles/ComponentsStyles';
+import { createStyles, createMarkdownStyles } from '../styles/ComponentsStyles';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface Entry {
@@ -54,6 +55,7 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
   } = props;
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  const markdownStyles = createMarkdownStyles(theme);
 
   // Animation states for empty state
   const [animatedText, setAnimatedText] = useState('');
@@ -168,7 +170,9 @@ export const EntryList: React.FC<EntryListProps> = (props: EntryListProps) => {
       return (
         <View style={styles.responseCard}>
           <Text style={styles.responseTitle}>Response</Text>
-          <Text style={styles.responseText}>{apiResponse}</Text>
+          <Markdown style={markdownStyles}>
+            {apiResponse}
+          </Markdown>
           <TouchableOpacity
             style={styles.closeButton}
             onPress={onCloseResponse}
